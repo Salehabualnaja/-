@@ -1385,7 +1385,11 @@
     .cg-cell b { display: block; font-size: 26px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
     .cg-cell span { font-size: 10px; font-weight: 700; opacity: .85; margin-top: 4px; display: block; }
     .cg-ended { text-align: center; font-size: 15px; font-weight: 900; margin-top: 14px; background: rgba(255,255,255,.16); border-radius: 12px; padding: 10px; }
-    .cg-herobar { margin-top: 16px; }
+    .cg-summary { display: flex; gap: 8px; margin-top: 14px; }
+    .cg-sm { flex: 1; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 12px; padding: 9px 4px; text-align: center; }
+    .cg-sm b { display: block; font-size: 18px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .cg-sm span { font-size: 10px; font-weight: 700; opacity: .85; margin-top: 4px; display: block; }
+    .cg-herobar { margin-top: 14px; }
     .cg-herobar .cg-hb-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
     .cg-hb-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; }
     .cg-hb-fill { height: 100%; border-radius: 999px; background: #fff; transition: width .4s; }
@@ -1417,6 +1421,15 @@
     .cd-field { margin-bottom: 14px; }
     .cd-field > label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
     .cd-field input[type=text] { width: 100%; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text); border-radius: 11px; padding: 11px 12px; font-size: 14px; font-family: inherit; font-weight: 700; box-sizing: border-box; }
+    .cd-modeseg { display: flex; border: 1px solid var(--border-strong); border-radius: 11px; overflow: hidden; margin-bottom: 9px; }
+    .cd-modeseg button { flex: 1; border: none; background: var(--panel-2); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 12.5px; padding: 9px 2px; cursor: pointer; }
+    .cd-modeseg button.on { background: var(--accent); color: #fff; }
+    .cd-range { display: flex; gap: 8px; }
+    .cd-range .cd-rc { flex: 1; }
+    .cd-range .cd-rc label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+    .cd-range input[type=date] { width: 100%; direction: ltr; text-align: right; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-family: inherit; font-weight: 700; box-sizing: border-box; }
+    .cd-search { width: 100%; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text); border-radius: 11px; padding: 10px 12px; font-size: 13px; font-family: inherit; font-weight: 700; box-sizing: border-box; margin-bottom: 8px; }
+    .cd-domhead { font-size: 11.5px; font-weight: 900; color: var(--accent-ink); background: var(--accent-soft); padding: 7px 11px; position: sticky; top: 0; z-index: 1; }
     .cd-dur { display: flex; gap: 8px; align-items: stretch; }
     .cd-dur #cdDurN { width: 74px; flex: none; text-align: center; font-variant-numeric: tabular-nums; font-weight: 900; font-size: 16px; }
     .cd-units { display: flex; flex: 1; border: 1px solid var(--border-strong); border-radius: 11px; overflow: hidden; }
@@ -1431,7 +1444,8 @@
     .cd-pi-chk { width: 22px; height: 22px; flex: none; border-radius: 7px; border: 2px solid var(--border-strong); background: var(--panel-2); cursor: pointer; display: grid; place-items: center; font-size: 13px; color: #fff; }
     .cd-pi-chk.on { background: var(--accent); border-color: var(--accent); }
     .cd-pi-nm { flex: 1; font-size: 13.5px; font-weight: 800; color: var(--text); }
-    .cd-pi-tag { font-size: 10px; font-weight: 800; color: var(--muted); }
+    .cd-pi-tag { font-size: 10.5px; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); border-radius: 20px; padding: 2px 9px; white-space: nowrap; }
+    .cd-amt-unit { font-size: 11px; font-weight: 800; color: var(--muted); }
     .cd-pi-opts { display: flex; gap: 8px; align-items: center; margin: 9px 0 0; padding-inline-start: 31px; }
     .cd-seg { display: flex; border: 1px solid var(--border-strong); border-radius: 9px; overflow: hidden; }
     .cd-seg button { border: none; background: var(--panel-2); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 11.5px; padding: 6px 12px; cursor: pointer; }
@@ -1905,8 +1919,12 @@
         <input id="cdName" type="text" placeholder="تحدّي هذا الأسبوع…" autocomplete="off" />
       </div>
       <div class="cd-field">
-        <label>المدّة</label>
-        <div class="cd-dur">
+        <label>مدّة التحدّي</label>
+        <div class="cd-modeseg" id="cdMode">
+          <button type="button" data-m="dur" class="on">⏱️ بالمدّة</button>
+          <button type="button" data-m="range">📅 بتاريخ محدّد</button>
+        </div>
+        <div class="cd-dur" id="cdDurRow">
           <input id="cdDurN" type="text" inputmode="numeric" value="7" />
           <div class="cd-units" id="cdUnits">
             <button type="button" data-unit="hour">ساعة</button>
@@ -1915,10 +1933,15 @@
             <button type="button" data-unit="month">شهر</button>
           </div>
         </div>
+        <div class="cd-range" id="cdRangeRow" hidden>
+          <div class="cd-rc"><label>من</label><input id="cdFrom" type="date" /></div>
+          <div class="cd-rc"><label>إلى</label><input id="cdTo" type="date" /></div>
+        </div>
         <div class="cd-end" id="cdEnd"></div>
       </div>
       <div class="cd-field">
         <label>الأهداف — اختر من الأرشيف (مشروع كامل أو جزء منه)</label>
+        <input id="cdSearch" class="cd-search" type="text" placeholder="🔎 ابحث باسم المشروع…" autocomplete="off" />
         <div class="cd-pick" id="cdPick"></div>
       </div>
       <div class="cd-actions">
@@ -2703,13 +2726,18 @@
       if (run) {
         const pct = Math.round(cgOverall(run) * 100);
         const ended = run.endMs - Date.now() <= 0;
+        const doneN = run.items.filter(it => cgItemProgress(it) >= 1).length;
         hero.innerHTML =
           "<div class='cg-kicker'>🏁 التحدّي الحالي</div>" +
           "<div class='cg-name'>" + escapeHtml(run.name || "تحدٍّ بلا اسم") + "</div>" +
           "<div class='cg-dates'>" + fmtDateShort(toDateInput(run.startMs)) + " ← " + fmtDateShort(toDateInput(run.endMs)) + "</div>" +
           "<div id='cgCountHost'" + (ended ? " data-ended='1'" : "") + ">" + cgCountHTML(run) + "</div>" +
-          "<div class='cg-herobar'><div class='cg-hb-top'><span>الإنجاز الكلّي</span><span>" + toArDigits(pct) + "٪</span></div>" +
-          "<div class='cg-hb-track'><div class='cg-hb-fill' style='width:" + Math.min(100, pct) + "%'></div></div></div>";
+          "<div class='cg-summary'>" +
+            "<div class='cg-sm'><b>" + toArDigits(pct) + "٪</b><span>أنجزت</span></div>" +
+            "<div class='cg-sm'><b>" + toArDigits(100 - pct) + "٪</b><span>المتبقّي</span></div>" +
+            "<div class='cg-sm'><b>" + toArDigits(doneN) + " / " + toArDigits(run.items.length) + "</b><span>أهداف مكتملة</span></div>" +
+          "</div>" +
+          "<div class='cg-herobar'><div class='cg-hb-track'><div class='cg-hb-fill' style='width:" + Math.min(100, pct) + "%'></div></div></div>";
       } else {
         hero.innerHTML =
           "<div class='cg-kicker'>🏁 التحدّي</div>" +
@@ -2762,58 +2790,106 @@
 
     // ── نافذة إنشاء/إدارة التحدّي ──
     let cgSel = {}; // planId -> { on, mode, amount }
-    let cgUnit = "day";
+    let cgUnit = "day", cgMode = "dur", cgSearch = "";
     const challengeDlg = document.getElementById("challengeDlg");
+    const cgParseN = (v) => parseInt(String(v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10) || 0;
+    // حساب بداية/نهاية التحدّي حسب الوضع (مدّة أو تاريخَين)؛ null إذا كان المدى غير صالح
+    function cgComputeRange() {
+      if (cgMode === "range") {
+        const f = document.getElementById("cdFrom").value, t = document.getElementById("cdTo").value;
+        if (!f || !t) return null;
+        const s = new Date(f + "T00:00:00").getTime(), e = new Date(t + "T23:59:59").getTime();
+        if (!(e > s)) return null;
+        return { startMs: s, endMs: e };
+      }
+      const n = Math.max(1, cgParseN(document.getElementById("cdDurN").value) || 1);
+      const existing = state.challengeRun;
+      const s = (existing && existing.durMode !== "range") ? existing.startMs : Date.now();
+      return { startMs: s, endMs: cgAddDuration(s, n, cgUnit), durN: n, durUnit: cgUnit };
+    }
     function cgRefreshEnd() {
-      const n = Math.max(1, parseInt(String(document.getElementById("cdDurN").value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10) || 1);
-      const end = cgAddDuration(Date.now(), n, cgUnit);
-      document.getElementById("cdEnd").textContent = "ينتهي: " + fmtDateShort(toDateInput(end)) + " · " + toArDigits(n) + " " + CG_UNIT_LBL[cgUnit];
+      const r = cgComputeRange(); const host = document.getElementById("cdEnd");
+      if (!r) { host.textContent = "⚠️ حدِّد تاريخ البداية والنهاية (النهاية بعد البداية)"; return; }
+      const days = Math.max(1, Math.round((r.endMs - r.startMs) / 864e5));
+      host.textContent = "⏳ " + fmtDateShort(toDateInput(r.startMs)) + " ← " + fmtDateShort(toDateInput(r.endMs)) + " · " + toArDigits(days) + " يوم";
+    }
+    function cgPickItem(p) {
+      const sel = cgSel[p.id] || { on: false, mode: "whole", amount: 0 };
+      const unit = cgUnitLabelOf(p);
+      const it = document.createElement("div"); it.className = "cd-pitem" + (sel.on ? " on" : "");
+      const row = document.createElement("div"); row.className = "cd-pi-row";
+      const chk = document.createElement("button"); chk.type = "button"; chk.className = "cd-pi-chk" + (sel.on ? " on" : ""); chk.textContent = sel.on ? "✓" : "";
+      const nm = document.createElement("span"); nm.className = "cd-pi-nm"; nm.textContent = p.name;
+      const tag = document.createElement("span"); tag.className = "cd-pi-tag"; tag.textContent = typeLabel(p.type);
+      row.append(chk, nm, tag);
+      const opts = document.createElement("div"); opts.className = "cd-pi-opts"; opts.hidden = !sel.on;
+      const seg = document.createElement("div"); seg.className = "cd-seg";
+      const bW = document.createElement("button"); bW.type = "button"; bW.textContent = "المشروع كامل"; bW.className = sel.mode === "whole" ? "on" : "";
+      const bP = document.createElement("button"); bP.type = "button"; bP.textContent = "جزء"; bP.className = sel.mode === "part" ? "on" : "";
+      const amt = document.createElement("input"); amt.className = "cd-amt"; amt.type = "text"; amt.inputMode = "decimal";
+      amt.placeholder = "0"; amt.value = sel.amount ? fmtNum(sel.amount) : ""; amt.hidden = sel.mode !== "part";
+      const unitLbl = document.createElement("span"); unitLbl.className = "cd-amt-unit"; unitLbl.textContent = unit; unitLbl.hidden = sel.mode !== "part";
+      seg.append(bW, bP); opts.append(seg, amt, unitLbl);
+      it.append(row, opts);
+      const showAmt = (v) => { amt.hidden = !v; unitLbl.hidden = !v; };
+      const setOn = (v) => { sel.on = v; cgSel[p.id] = sel; chk.classList.toggle("on", v); chk.textContent = v ? "✓" : ""; it.classList.toggle("on", v); opts.hidden = !v; };
+      chk.onclick = () => setOn(!sel.on);
+      nm.onclick = () => setOn(!sel.on);
+      bW.onclick = () => { sel.mode = "whole"; cgSel[p.id] = sel; bW.classList.add("on"); bP.classList.remove("on"); showAmt(false); if (!sel.on) setOn(true); };
+      bP.onclick = () => { sel.mode = "part"; cgSel[p.id] = sel; bP.classList.add("on"); bW.classList.remove("on"); showAmt(true); if (!sel.on) setOn(true); amt.focus(); };
+      amt.onchange = () => { sel.amount = Math.max(0, parseFloat(String(amt.value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 0); cgSel[p.id] = sel; };
+      return it;
     }
     function cgBuildPick() {
       const host = document.getElementById("cdPick"); host.replaceChildren();
-      const plans = state.plans.slice().sort((a, b) => _byName((programOf(a) || {}).name, (programOf(b) || {}).name) || _byName(a.name, b.name));
-      if (!plans.length) { const e = document.createElement("div"); e.className = "cd-pick-empty"; e.textContent = "لا مشاريع في الأرشيف بعد."; host.append(e); return; }
-      for (const p of plans) {
-        const sel = cgSel[p.id] || { on: false, mode: "whole", amount: 0 };
-        const it = document.createElement("div"); it.className = "cd-pitem" + (sel.on ? " on" : "");
-        const row = document.createElement("div"); row.className = "cd-pi-row";
-        const chk = document.createElement("button"); chk.type = "button"; chk.className = "cd-pi-chk" + (sel.on ? " on" : ""); chk.textContent = sel.on ? "✓" : "";
-        const nm = document.createElement("span"); nm.className = "cd-pi-nm"; nm.textContent = p.name;
-        const tag = document.createElement("span"); tag.className = "cd-pi-tag"; tag.textContent = typeLabel(p.type);
-        row.append(chk, nm, tag);
-        const opts = document.createElement("div"); opts.className = "cd-pi-opts"; opts.hidden = !sel.on;
-        const seg = document.createElement("div"); seg.className = "cd-seg";
-        const bW = document.createElement("button"); bW.type = "button"; bW.textContent = "كامل"; bW.className = sel.mode === "whole" ? "on" : "";
-        const bP = document.createElement("button"); bP.type = "button"; bP.textContent = "جزء"; bP.className = sel.mode === "part" ? "on" : "";
-        const amt = document.createElement("input"); amt.className = "cd-amt"; amt.type = "text"; amt.inputMode = "decimal";
-        amt.placeholder = cgUnitLabelOf(p); amt.value = sel.amount ? fmtNum(sel.amount) : ""; amt.hidden = sel.mode !== "part";
-        seg.append(bW, bP); opts.append(seg, amt);
-        it.append(row, opts); host.append(it);
-        const setOn = (v) => { sel.on = v; cgSel[p.id] = sel; chk.classList.toggle("on", v); chk.textContent = v ? "✓" : ""; it.classList.toggle("on", v); opts.hidden = !v; };
-        chk.onclick = () => setOn(!sel.on);
-        nm.onclick = () => setOn(!sel.on);
-        bW.onclick = () => { sel.mode = "whole"; cgSel[p.id] = sel; bW.classList.add("on"); bP.classList.remove("on"); amt.hidden = true; if (!sel.on) setOn(true); };
-        bP.onclick = () => { sel.mode = "part"; cgSel[p.id] = sel; bP.classList.add("on"); bW.classList.remove("on"); amt.hidden = false; if (!sel.on) setOn(true); amt.focus(); };
-        amt.onchange = () => { sel.amount = Math.max(0, parseFloat(String(amt.value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 0); cgSel[p.id] = sel; };
+      const q = cgSearch.trim();
+      const matches = state.plans.filter(p => !q || p.name.includes(q));
+      if (!matches.length) { const e = document.createElement("div"); e.className = "cd-pick-empty"; e.textContent = q ? "لا نتائج لبحثك." : "لا مشاريع في الأرشيف بعد."; host.append(e); return; }
+      const doms = (typeof domainsOrdered === "function" ? domainsOrdered() : DOMAINS);
+      const known = new Set(doms.map(d => d.id));
+      const groups = doms.map(d => ({ id: d.id, icon: d.icon, name: d.name })).concat([{ id: "__nodom__", icon: "📌", name: "بلا مجال" }]);
+      for (const d of groups) {
+        const list = matches.filter(p => d.id === "__nodom__" ? !known.has(planDomain(p)) : planDomain(p) === d.id)
+          .sort((a, b) => _byName((programOf(a) || {}).name, (programOf(b) || {}).name) || _byName(a.name, b.name));
+        if (!list.length) continue;
+        const head = document.createElement("div"); head.className = "cd-domhead"; head.textContent = d.icon + " " + d.name + " (" + toArDigits(list.length) + ")"; host.append(head);
+        for (const p of list) host.append(cgPickItem(p));
       }
     }
     function openChallengeDlg(run) {
-      cgSel = {};
+      cgSel = {}; cgSearch = "";
       document.getElementById("cdTitle").textContent = run ? "⚙️ إدارة التحدّي" : "🏁 تحدٍّ جديد";
       document.getElementById("cdName").value = run ? (run.name || "") : "";
+      document.getElementById("cdSearch").value = "";
+      cgMode = (run && run.durMode === "range") ? "range" : "dur";
       cgUnit = run && run.durUnit ? run.durUnit : "day";
       document.getElementById("cdDurN").value = run && run.durN ? toArDigits(run.durN) : "7";
       document.querySelectorAll("#cdUnits button").forEach(b => b.classList.toggle("on", b.dataset.unit === cgUnit));
+      // حقول التاريخ: من بيانات التحدّي أو افتراضياً من اليوم إلى بعد أسبوع
+      const today = toDateInput(Date.now());
+      document.getElementById("cdFrom").value = (run && run.durMode === "range") ? toDateInput(run.startMs) : today;
+      document.getElementById("cdTo").value = (run && run.durMode === "range") ? toDateInput(run.endMs) : toDateInput(Date.now() + 7 * 864e5);
+      cgApplyMode();
       if (run) for (const it of run.items) cgSel[it.planId] = { on: true, mode: it.mode, amount: it.amount || 0, _baseline: it.baseline, _oldMode: it.mode };
       cgRefreshEnd(); cgBuildPick();
       challengeDlg.showModal();
     }
+    function cgApplyMode() {
+      document.querySelectorAll("#cdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === cgMode));
+      document.getElementById("cdDurRow").hidden = cgMode !== "dur";
+      document.getElementById("cdRangeRow").hidden = cgMode !== "range";
+    }
+    document.querySelectorAll("#cdMode button").forEach(b => { b.onclick = () => { cgMode = b.dataset.m; cgApplyMode(); cgRefreshEnd(); }; });
     document.querySelectorAll("#cdUnits button").forEach(b => { b.onclick = () => { cgUnit = b.dataset.unit; document.querySelectorAll("#cdUnits button").forEach(x => x.classList.toggle("on", x === b)); cgRefreshEnd(); }; });
     document.getElementById("cdDurN").oninput = cgRefreshEnd;
+    document.getElementById("cdFrom").onchange = cgRefreshEnd;
+    document.getElementById("cdTo").onchange = cgRefreshEnd;
+    document.getElementById("cdSearch").oninput = (e) => { cgSearch = e.target.value; cgBuildPick(); };
     document.getElementById("cdX").onclick = () => challengeDlg.close();
     document.getElementById("cdCancel").onclick = () => challengeDlg.close();
     document.getElementById("cdSave").onclick = () => {
-      const n = Math.max(1, parseInt(String(document.getElementById("cdDurN").value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10) || 1);
+      const r = cgComputeRange();
+      if (!r) { alert("حدِّد تاريخ البداية والنهاية (النهاية بعد البداية)."); return; }
       const items = [];
       for (const pid in cgSel) {
         const s = cgSel[pid]; if (!s.on) continue;
@@ -2821,19 +2897,18 @@
         const it = { planId: pid, mode: s.mode === "part" ? "part" : "whole" };
         if (it.mode === "part") {
           it.amount = s.amount || 0;
-          // أبقِ خط الأساس إن كان الهدف موجوداً بنفس النمط، وإلا التقطه الآن
           it.baseline = (s._oldMode === "part" && typeof s._baseline === "number") ? s._baseline : cgMetric(plan);
         }
         items.push(it);
       }
       if (!items.length) { alert("اختر هدفاً واحداً على الأقل من الأرشيف."); return; }
       const existing = state.challengeRun;
-      const startMs = existing ? existing.startMs : Date.now();
       state.challengeRun = {
         id: existing ? existing.id : uid(),
         name: document.getElementById("cdName").value.trim(),
-        startMs, endMs: cgAddDuration(startMs, n, cgUnit),
-        durN: n, durUnit: cgUnit, items
+        startMs: r.startMs, endMs: r.endMs,
+        durMode: cgMode, durN: r.durN || null, durUnit: r.durUnit || null,
+        items
       };
       save(); challengeDlg.close(); renderChallenge();
     };
