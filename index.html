@@ -1373,89 +1373,204 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .tl-item { opacity: 1; transform: none; } }
     /* ═══ صفحة التحدّي ═══ */
-    #challengeBody { display: flex; flex-direction: column; }
-    .cg-hero { position: relative; border-radius: 22px; padding: 22px 18px 30px; color: #fff; overflow: hidden;
-      background: linear-gradient(135deg, #B45309 0%, #8A3D06 55%, #5B2704 100%); box-shadow: 0 16px 40px rgba(90,39,4,.32); }
-    .cg-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(130% 90% at 85% 0%, rgba(255,255,255,.18), transparent 60%); pointer-events: none; }
-    .cg-hero .cg-kicker { font-size: 12px; font-weight: 800; opacity: .9; letter-spacing: .5px; }
-    .cg-hero .cg-name { font-size: 22px; font-weight: 900; margin: 4px 0 2px; }
-    .cg-hero .cg-dates { font-size: 12px; font-weight: 700; opacity: .85; }
-    .cg-count { display: flex; justify-content: center; gap: 10px; margin: 16px 0 4px; direction: ltr; }
-    .cg-cell { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 14px; min-width: 62px; padding: 9px 6px; text-align: center; backdrop-filter: blur(4px); }
-    .cg-cell b { display: block; font-size: 26px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-    .cg-cell span { font-size: 10px; font-weight: 700; opacity: .85; margin-top: 4px; display: block; }
-    .cg-ended { text-align: center; font-size: 15px; font-weight: 900; margin-top: 14px; background: rgba(255,255,255,.16); border-radius: 12px; padding: 10px; }
-    .cg-summary { display: flex; gap: 8px; margin-top: 14px; }
-    .cg-sm { flex: 1; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 12px; padding: 9px 4px; text-align: center; }
-    .cg-sm b { display: block; font-size: 18px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-    .cg-sm span { font-size: 10px; font-weight: 700; opacity: .85; margin-top: 4px; display: block; }
-    .cg-herobar { margin-top: 14px; }
-    .cg-herobar .cg-hb-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
-    .cg-hb-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; }
-    .cg-hb-fill { height: 100%; border-radius: 999px; background: #fff; transition: width .4s; }
+    #challengeBody { display: flex; flex-direction: column; gap: 18px; }
+    .cx-t-hours { --tc: #2563EB; } .cx-t-points { --tc: #D97706; } .cx-t-tasks { --tc: #16A34A; }
+    .cx-ic { width: 42px; height: 42px; flex: none; border-radius: 13px; display: grid; place-items: center; font-size: 19px; font-weight: 800;
+      background: color-mix(in srgb, var(--tc, var(--accent)) 13%, var(--panel)); color: var(--tc, var(--accent)); }
+    /* لوحة المتابعة */
+    .cx-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 20px 18px 46px; color: #FFF7EC;
+      background: radial-gradient(140% 120% at 100% 0%, #4A2C14 0%, #26180C 50%, #170F07 100%); box-shadow: 0 18px 40px rgba(23,15,7,.30); }
+    .cx-hero::before { content: ""; position: absolute; width: 260px; height: 260px; inset-inline-end: -90px; top: -120px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,158,11,.28), transparent 65%); pointer-events: none; }
+    .cx-hero > * { position: relative; }
+    .cx-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .cx-hero-t { min-width: 0; }
+    .cx-kicker { font-size: 12px; font-weight: 700; color: #FBBF24; letter-spacing: .3px; }
+    .cx-name { font-size: 22px; font-weight: 800; line-height: 1.35; margin-top: 10px; overflow-wrap: anywhere; }
+    .cx-dates { font-size: 12.5px; font-weight: 600; color: rgba(255,247,236,.72); margin-top: 4px; }
+    .cx-status { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); white-space: nowrap; }
+    .cx-status i { width: 7px; height: 7px; border-radius: 50%; background: #9CA3AF; }
+    .cx-status.live i { background: #34D399; box-shadow: 0 0 0 4px rgba(52,211,153,.22); animation: cx-pulse 1.6s ease-in-out infinite; }
+    .cx-status.soon i { background: #FBBF24; }
+    @keyframes cx-pulse { 50% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } }
+    .cx-rings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    .cx-ring { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; border-radius: 18px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+    .cx-ring-c { position: relative; width: 104px; height: 104px; }
+    .cx-ring-c svg { width: 104px; height: 104px; display: block; }
+    .cx-ring-v { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .cx-ring-v b { font-size: 28px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .cx-ring-v b em { font-style: normal; font-size: 15px; font-weight: 700; }
+    .cx-ring-v small { font-size: 11px; font-weight: 600; color: rgba(255,247,236,.65); margin-top: 5px; }
+    .cx-ring-l { font-size: 13px; font-weight: 700; margin-top: 4px; }
+    .cx-ring-s { font-size: 11px; font-weight: 600; color: rgba(255,247,236,.6); text-align: center; }
+    .cx-pace { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 11px 14px; border-radius: 14px; font-size: 13px; font-weight: 700; line-height: 1.6; }
+    .cx-pace-ic { font-size: 16px; flex: none; }
+    .cx-pace.ahead { background: rgba(52,211,153,.14); color: #A7F3D0; }
+    .cx-pace.ontrack { background: rgba(251,191,36,.14); color: #FDE68A; }
+    .cx-pace.behind { background: rgba(248,113,113,.15); color: #FECACA; }
+    .cx-pace.idle { background: rgba(255,255,255,.07); color: rgba(255,247,236,.85); }
+    .cx-countwrap { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,.14); }
+    .cx-count-cap { text-align: center; font-size: 11.5px; font-weight: 700; color: rgba(255,247,236,.6); margin-bottom: 8px; }
+    .cx-count { display: flex; justify-content: center; align-items: flex-start; gap: 4px; direction: ltr; }
+    .cx-cu { min-width: 54px; text-align: center; }
+    .cx-cu b { display: block; font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .cx-cu span { display: block; font-size: 10.5px; font-weight: 600; color: rgba(255,247,236,.55); margin-top: 6px; }
+    .cx-sep { font-size: 24px; font-weight: 700; line-height: 1.1; color: rgba(255,247,236,.3); }
+    .cx-ended { text-align: center; font-size: 14px; font-weight: 800; padding: 6px 0; }
     /* الزر البارز المرتفع في منتصف الصفحة */
-    .cg-cta-wrap { display: flex; justify-content: center; margin: -26px 0 6px; position: relative; z-index: 3; }
-    .cg-cta { display: inline-flex; align-items: center; gap: 9px; border: none; cursor: pointer; font-family: inherit;
-      font-size: 16px; font-weight: 900; color: #fff; padding: 16px 30px; border-radius: 999px;
-      background: linear-gradient(135deg, #F59E0B, #B45309); box-shadow: 0 12px 30px rgba(180,83,9,.5), 0 0 0 5px var(--bg);
-      transition: transform .12s, box-shadow .15s; }
-    .cg-cta:active { transform: scale(.96); }
-    .cg-cta .cg-cta-ic { font-size: 20px; }
-    .cg-empty { text-align: center; color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.9; margin: 18px 10px; }
-    .cg-sec-title { font-size: 12px; color: var(--muted); font-weight: 800; letter-spacing: .5px; margin: 20px 4px 10px; }
-    .cg-goal { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow); cursor: pointer; }
-    .cg-goal.done { border-color: color-mix(in srgb, var(--run) 45%, transparent); background: color-mix(in srgb, var(--run) 7%, var(--panel)); }
-    .cg-goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .cg-goal-nm { font-size: 14px; font-weight: 800; color: var(--text); }
-    .cg-goal-tag { font-size: 10.5px; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); border-radius: 20px; padding: 2px 9px; white-space: nowrap; }
-    .cg-goal-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; margin: 7px 0 6px; }
-    .cg-goal-bar { height: 9px; border-radius: 999px; background: var(--track); overflow: hidden; }
-    .cg-goal-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s; }
-    .cg-goal.done .cg-goal-fill { background: var(--run); }
-    .cg-end-btn { margin: 14px auto 4px; display: block; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 8%, var(--panel)); color: var(--danger); font-family: inherit; font-weight: 800; font-size: 13px; border-radius: 12px; padding: 11px 22px; cursor: pointer; }
-    /* نافذة التحدّي */
-    #challengeDlg { width: 480px; max-width: 94vw; max-height: 90dvh; border: none; border-radius: 18px; padding: 0; background: transparent; }
-    .cd-dlg { background: var(--panel); border-radius: 18px; padding: 16px 16px 14px; max-height: 90dvh; display: flex; flex-direction: column; }
-    .cd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .cd-head h3 { margin: 0; font-size: 17px; font-weight: 900; }
-    .cd-field { margin-bottom: 14px; }
-    .cd-field > label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
-    .cd-field input[type=text] { width: 100%; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text); border-radius: 11px; padding: 11px 12px; font-size: 14px; font-family: inherit; font-weight: 700; box-sizing: border-box; }
-    .cd-modeseg { display: flex; border: 1px solid var(--border-strong); border-radius: 11px; overflow: hidden; margin-bottom: 9px; }
-    .cd-modeseg button { flex: 1; border: none; background: var(--panel-2); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 12.5px; padding: 9px 2px; cursor: pointer; }
-    .cd-modeseg button.on { background: var(--accent); color: #fff; }
-    .cd-range { display: flex; gap: 8px; }
-    .cd-range .cd-rc { flex: 1; }
-    .cd-range .cd-rc label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
-    .cd-range input[type=date] { width: 100%; direction: ltr; text-align: right; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-family: inherit; font-weight: 700; box-sizing: border-box; }
-    .cd-search { width: 100%; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text); border-radius: 11px; padding: 10px 12px; font-size: 13px; font-family: inherit; font-weight: 700; box-sizing: border-box; margin-bottom: 8px; }
-    .cd-domhead { font-size: 11.5px; font-weight: 900; color: var(--accent-ink); background: var(--accent-soft); padding: 7px 11px; position: sticky; top: 0; z-index: 1; }
-    .cd-dur { display: flex; gap: 8px; align-items: stretch; }
-    .cd-dur #cdDurN { width: 74px; flex: none; text-align: center; font-variant-numeric: tabular-nums; font-weight: 900; font-size: 16px; }
-    .cd-units { display: flex; flex: 1; border: 1px solid var(--border-strong); border-radius: 11px; overflow: hidden; }
-    .cd-units button { flex: 1; border: none; background: var(--panel-2); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 12px; padding: 8px 2px; cursor: pointer; }
-    .cd-units button.on { background: var(--accent); color: #fff; }
-    .cd-end { font-size: 12px; font-weight: 700; color: var(--accent-ink); margin-top: 8px; }
-    .cd-pick { border: 1px solid var(--border); border-radius: 12px; overflow-y: auto; max-height: 40dvh; }
-    .cd-pitem { padding: 10px 11px; border-bottom: 1px solid var(--border); }
-    .cd-pitem:last-child { border-bottom: none; }
-    .cd-pitem.on { background: var(--accent-soft); }
-    .cd-pi-row { display: flex; align-items: center; gap: 9px; }
-    .cd-pi-chk { width: 22px; height: 22px; flex: none; border-radius: 7px; border: 2px solid var(--border-strong); background: var(--panel-2); cursor: pointer; display: grid; place-items: center; font-size: 13px; color: #fff; }
-    .cd-pi-chk.on { background: var(--accent); border-color: var(--accent); }
-    .cd-pi-nm { flex: 1; font-size: 13.5px; font-weight: 800; color: var(--text); }
-    .cd-pi-tag { font-size: 10.5px; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); border-radius: 20px; padding: 2px 9px; white-space: nowrap; }
-    .cd-amt-unit { font-size: 11px; font-weight: 800; color: var(--muted); }
-    .cd-pi-opts { display: flex; gap: 8px; align-items: center; margin: 9px 0 0; padding-inline-start: 31px; }
-    .cd-seg { display: flex; border: 1px solid var(--border-strong); border-radius: 9px; overflow: hidden; }
-    .cd-seg button { border: none; background: var(--panel-2); color: var(--muted); font-family: inherit; font-weight: 800; font-size: 11.5px; padding: 6px 12px; cursor: pointer; }
-    .cd-seg button.on { background: var(--accent); color: #fff; }
-    .cd-amt { width: 90px; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text); border-radius: 9px; padding: 6px 8px; font-size: 12.5px; font-family: inherit; font-weight: 700; text-align: center; }
-    .cd-actions { display: flex; gap: 10px; margin-top: 4px; }
-    .cd-actions button { flex: 1; border: none; border-radius: 12px; padding: 12px; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .cd-actions .cancel { background: var(--panel-2); color: var(--muted); }
-    .cd-actions .ok { background: var(--accent); color: #fff; }
-    .cd-pick-empty { padding: 18px; text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .cx-cta-wrap { display: flex; justify-content: center; margin-top: -46px; position: relative; z-index: 2; }
+    .cx-cta { height: 52px; padding: 0 26px; border: none; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      font-family: inherit; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #F59E0B, #C2410C);
+      box-shadow: 0 10px 24px rgba(194,65,12,.38), 0 0 0 6px var(--bg); transition: transform .12s ease; }
+    .cx-cta:active { transform: scale(.97); }
+    .cx-cta.solo { box-shadow: 0 10px 24px rgba(194,65,12,.32); }
+    /* الأهداف */
+    .cx-sec { display: flex; flex-direction: column; gap: 10px; }
+    .cx-sec-h { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+    .cx-sec-t { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--text); }
+    .cx-badge { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; }
+    .cx-badge.ok { color: var(--run); }
+    .cx-link { border: none; background: none; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--accent); padding: 6px 4px; }
+    .cx-note { text-align: center; font-size: 13.5px; font-weight: 700; color: var(--run); background: color-mix(in srgb, var(--run) 9%, var(--panel)); border-radius: 14px; padding: 12px; }
+    .cx-goal { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .cx-g-head { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .cx-g-txt { flex: 1; min-width: 0; }
+    .cx-g-nm { font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cx-g-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cx-chip { flex: none; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+    .cx-chip.part { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+    .cx-g-prog { display: flex; align-items: center; gap: 10px; }
+    .cx-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .cx-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--tc, var(--accent)); transition: width .4s ease; }
+    .cx-pct { min-width: 38px; text-align: end; font-size: 13px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .cx-g-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .cx-g-nums { min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .cx-g-nums b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .cx-acts { display: flex; gap: 8px; flex: none; }
+    .cx-btn { height: 38px; min-width: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cx-btn.round { width: 38px; padding: 0; font-size: 19px; }
+    .cx-btn.primary { background: var(--tc, var(--accent)); border-color: transparent; color: #fff; }
+    .cx-btn.running { background: var(--run); border-color: transparent; color: #fff; }
+    .cx-btn:active { transform: scale(.96); }
+    .cx-goal.done { background: color-mix(in srgb, var(--run) 5%, var(--panel)); }
+    .cx-goal.done .cx-ic { background: color-mix(in srgb, var(--run) 15%, var(--panel)); color: var(--run); }
+    .cx-goal.done .cx-bar > i { background: var(--run); }
+    .cx-foot { display: flex; justify-content: center; padding: 4px 0 6px; }
+    .cx-ghost { height: 44px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--panel); color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 13.5px; font-weight: 700; }
+    .cx-ghost.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, var(--border)); }
+    /* الحالة الفارغة */
+    .cx-empty { text-align: center; padding: 30px 20px 22px; border-radius: 24px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .cx-empty-ic { width: 84px; height: 84px; margin: 0 auto 16px; border-radius: 26px; display: grid; place-items: center; font-size: 40px;
+      background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--accent) 25%, var(--panel))); }
+    .cx-empty h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: var(--text); }
+    .cx-empty p { margin: 0 auto 20px; max-width: 320px; font-size: 13.5px; line-height: 1.9; font-weight: 500; color: var(--muted); }
+    .cx-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px; }
+    .cx-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 6px 12px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--border); }
+    .cx-step b { position: absolute; top: 7px; inset-inline-start: 7px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; background: var(--accent); }
+    .cx-step-ic { font-size: 22px; }
+    .cx-step-t { font-size: 12px; font-weight: 700; color: var(--text); }
+
+    /* ═══ مسار إنشاء/تعديل التحدّي (شاشة كاملة من 3 خطوات) ═══ */
+    body.cgf-lock { overflow: hidden; }
+    .cgf { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; background: var(--bg); animation: cgf-in .2s ease; }
+    .cgf[hidden] { display: none; }
+    @keyframes cgf-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .cgf-top { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 12px; background: var(--panel); border-bottom: 1px solid var(--border); }
+    .cgf-ib { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 18px; cursor: pointer; display: grid; place-items: center; font-family: inherit; }
+    .cgf-ib:disabled { visibility: hidden; }
+    .cgf-head { flex: 1; min-width: 0; text-align: center; }
+    .cgf-title { font-size: 16px; font-weight: 800; color: var(--text); }
+    .cgf-steps { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .cgf-steps i { width: 32px; height: 4px; border-radius: 99px; background: var(--border-strong); transition: background .2s; }
+    .cgf-steps i.on { background: var(--accent); }
+    .cgf-steplbl { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+    .cgf-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 20px 16px 28px; }
+    .cgf-inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .cgf-foot { flex: none; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); box-shadow: 0 -6px 20px rgba(0,0,0,.05); }
+    .cgf-foot-in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .cgf-foot-info { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+    .cgf-foot-info b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+    .cgf-primary { flex: none; min-width: 132px; height: 50px; padding: 0 22px; border: none; border-radius: 14px; cursor: pointer; background: var(--accent); color: #fff;
+      font-family: inherit; font-size: 15px; font-weight: 800; transition: opacity .15s, transform .12s; }
+    .cgf-primary:active { transform: scale(.97); }
+    .cgf-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+    .cgf-group { display: flex; flex-direction: column; gap: 10px; }
+    .cgf-label { font-size: 14px; font-weight: 800; color: var(--text); }
+    .cgf-hint { font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.7; }
+    .cgf-input { width: 100%; height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text);
+      font-family: inherit; font-size: 15px; font-weight: 600; outline: none; transition: border-color .15s, box-shadow .15s; -webkit-appearance: none; appearance: none; }
+    .cgf-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+    .cgf-input::placeholder { color: var(--muted); opacity: .7; font-weight: 500; }
+    .cgf-seg { display: flex; gap: 4px; padding: 4px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--border); }
+    .cgf-seg button { flex: 1; min-width: 0; height: 40px; border: none; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer;
+      font-family: inherit; font-size: 13px; font-weight: 700; transition: background .15s, color .15s; }
+    .cgf-seg button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .cgf-card { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 18px; background: var(--panel); border: 1px solid var(--border); }
+    .cgf-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cgf-chip { height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 13.5px; font-weight: 700; transition: background .15s, border-color .15s, color .15s; }
+    .cgf-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .cgf-stepbox { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .cgf-stepr { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .cgf-stepr button { width: 46px; height: 46px; border-radius: 14px; border: 1.5px solid var(--border-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 22px; font-weight: 700; display: grid; place-items: center; }
+    .cgf-stepr input { width: 96px; height: 52px; border: none; background: transparent; text-align: center; color: var(--text); font-family: inherit; font-size: 28px; font-weight: 800;
+      font-variant-numeric: tabular-nums; outline: none; }
+    .cgf-step-unit { font-size: 12.5px; font-weight: 700; color: var(--muted); text-align: center; }
+    .cgf-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cgf-date label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .cgf-date input { width: 100%; height: 48px; box-sizing: border-box; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text);
+      font-family: inherit; font-size: 14px; font-weight: 600; direction: ltr; text-align: right; }
+    .cgf-sum { display: flex; border-radius: 14px; overflow: hidden; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+    .cgf-sum > div { flex: 1; min-width: 0; padding: 11px 8px; text-align: center; }
+    .cgf-sum > div + div { border-inline-start: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+    .cgf-sum small { display: block; font-size: 11px; font-weight: 700; color: var(--accent-ink); opacity: .75; }
+    .cgf-sum b { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 800; color: var(--accent-ink); }
+    .cgf-sum.bad { background: color-mix(in srgb, var(--danger) 9%, var(--panel)); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+    .cgf-sum.bad b { color: var(--danger); }
+    .cgf-search { position: sticky; top: -20px; z-index: 3; display: flex; flex-direction: column; gap: 10px; margin: -8px -16px 0; padding: 8px 16px 12px; background: var(--bg); }
+    .cgf-search-box { position: relative; }
+    .cgf-search-box .cgf-input { padding-inline-start: 42px; }
+    .cgf-search-box span { position: absolute; top: 50%; inset-inline-start: 14px; transform: translateY(-50%); font-size: 16px; opacity: .5; pointer-events: none; }
+    .cgf-filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .cgf-filters::-webkit-scrollbar { display: none; }
+    .cgf-filters .cgf-chip { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; }
+    .cgf-list { display: flex; flex-direction: column; gap: 10px; }
+    .cgf-dom { border-radius: 18px; overflow: hidden; background: var(--panel); border: 1px solid var(--border); }
+    .cgf-dom-h { display: flex; align-items: center; gap: 10px; padding: 14px; cursor: pointer; user-select: none; }
+    .cgf-dom-ic { font-size: 20px; flex: none; }
+    .cgf-dom-nm { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .cgf-dom-nm small { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+    .cgf-dom-sel { flex: none; font-size: 11.5px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 10px; }
+    .cgf-chev { flex: none; font-size: 12px; color: var(--muted); transition: transform .2s; }
+    .cgf-dom.open .cgf-chev { transform: rotate(180deg); }
+    .cgf-dom-b { border-top: 1px solid var(--border); }
+    .cgf-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; transition: background .12s; outline: none; }
+    .cgf-row + .cgf-row { border-top: 1px solid var(--border); }
+    .cgf-row:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+    .cgf-row.on { background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+    .cgf-row .cx-ic, .cgf-goal .cx-ic { width: 38px; height: 38px; border-radius: 12px; font-size: 17px; }
+    .cgf-row-t { flex: 1; min-width: 0; }
+    .cgf-row-nm { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cgf-row-sub { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cgf-check { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; transition: background .15s, border-color .15s; }
+    .cgf-row.on .cgf-check { background: var(--accent); border-color: var(--accent); }
+    .cgf-empty { text-align: center; padding: 34px 12px; font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.8; }
+    .cgf-rv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .cgf-rv-name { font-size: 17px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+    .cgf-goal { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--panel); border: 1px solid var(--border); }
+    .cgf-goal-h { display: flex; align-items: center; gap: 12px; }
+    .cgf-x { flex: none; width: 34px; height: 34px; border-radius: 10px; border: none; background: var(--panel-2); color: var(--muted); cursor: pointer; font-size: 13px; font-family: inherit; }
+    .cgf-part { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 12px; border-radius: 14px; background: var(--panel-2); }
+    .cgf-part-q { font-size: 13px; font-weight: 700; color: var(--text); }
+    .cgf-part .cgf-stepr input { font-size: 24px; height: 46px; width: 84px; }
+    .cgf-part .cgf-stepr button { width: 42px; height: 42px; background: var(--panel); }
+    .cgf-whole { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 0 4px; }
+    .cgf-add { height: 48px; border-radius: 14px; border: 1.5px dashed var(--border-strong); background: transparent; color: var(--accent); cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -1772,6 +1887,21 @@
   <!-- زر المؤقت اليومي العائم -->
   <button class="fab" id="fabTimer" title="المؤقت اليومي" aria-label="المؤقت اليومي"><span class="flame">⏱️</span></button>
 
+  <!-- مسار إنشاء/تعديل التحدّي (شاشة كاملة من 3 خطوات) -->
+  <div class="cgf" id="cgFlow" hidden role="dialog" aria-modal="true" aria-labelledby="cgfTitle">
+    <div class="cgf-top">
+      <button class="cgf-ib" id="cgfBack" aria-label="الخطوة السابقة" title="رجوع">→</button>
+      <div class="cgf-head">
+        <div class="cgf-title" id="cgfTitle">تحدٍّ جديد</div>
+        <div class="cgf-steps" id="cgfSteps"></div>
+        <div class="cgf-steplbl" id="cgfStepLbl"></div>
+      </div>
+      <button class="cgf-ib" id="cgfClose" aria-label="إغلاق" title="إغلاق">✕</button>
+    </div>
+    <div class="cgf-body" id="cgfBody"></div>
+    <div class="cgf-foot" id="cgfFoot"></div>
+  </div>
+
   <!-- الشريط السفلي للتنقل: ثلاث صفحات -->
   <nav class="bottomnav" id="bottomnav">
     <button class="navbtn active" data-mode="stats"><span class="bi">📊</span><span class="bl">الإحصاءات</span></button>
@@ -1904,50 +2034,6 @@
         <button class="ch-addbtn" id="ptAdd">➕</button>
       </div>
       <div class="pt-list" id="ptList"></div>
-    </div>
-  </dialog>
-
-  <!-- إنشاء/إدارة التحدّي -->
-  <dialog id="challengeDlg">
-    <div class="dlg cd-dlg">
-      <div class="cd-head">
-        <h3 id="cdTitle">🏁 تحدٍّ جديد</h3>
-        <button class="ch-x" id="cdX" aria-label="إغلاق" title="إغلاق">✕</button>
-      </div>
-      <div class="cd-field">
-        <label>اسم التحدّي</label>
-        <input id="cdName" type="text" placeholder="تحدّي هذا الأسبوع…" autocomplete="off" />
-      </div>
-      <div class="cd-field">
-        <label>مدّة التحدّي</label>
-        <div class="cd-modeseg" id="cdMode">
-          <button type="button" data-m="dur" class="on">⏱️ بالمدّة</button>
-          <button type="button" data-m="range">📅 بتاريخ محدّد</button>
-        </div>
-        <div class="cd-dur" id="cdDurRow">
-          <input id="cdDurN" type="text" inputmode="numeric" value="7" />
-          <div class="cd-units" id="cdUnits">
-            <button type="button" data-unit="hour">ساعة</button>
-            <button type="button" data-unit="day" class="on">يوم</button>
-            <button type="button" data-unit="week">أسبوع</button>
-            <button type="button" data-unit="month">شهر</button>
-          </div>
-        </div>
-        <div class="cd-range" id="cdRangeRow" hidden>
-          <div class="cd-rc"><label>من</label><input id="cdFrom" type="date" /></div>
-          <div class="cd-rc"><label>إلى</label><input id="cdTo" type="date" /></div>
-        </div>
-        <div class="cd-end" id="cdEnd"></div>
-      </div>
-      <div class="cd-field">
-        <label>الأهداف — اختر من الأرشيف (مشروع كامل أو جزء منه)</label>
-        <input id="cdSearch" class="cd-search" type="text" placeholder="🔎 ابحث باسم المشروع…" autocomplete="off" />
-        <div class="cd-pick" id="cdPick"></div>
-      </div>
-      <div class="cd-actions">
-        <button class="cancel" id="cdCancel">إلغاء</button>
-        <button class="ok" id="cdSave">حفظ التحدّي</button>
-      </div>
     </div>
   </dialog>
 
@@ -2678,10 +2764,8 @@
     }
 
     // ══════════ صفحة التحدّي ══════════
-    // التحدّي: فترة زمنية محدّدة بأهداف من الأرشيف (مشاريع كاملة أو أجزاء منها).
-    // كل تقدّم هنا يُعدّل المشروع نفسه في state.plans فينعكس على الأرشيف تلقائياً.
-    const CG_UNIT_MS = { hour: 3600e3, day: 864e5, week: 7 * 864e5, month: 30 * 864e5 };
-    const CG_UNIT_LBL = { hour: "ساعة", day: "يوم", week: "أسبوع", month: "شهر" };
+    // التحدّي: فترة زمنية بأهداف مختارة من الأرشيف (مشروع كامل أو جزء منه).
+    // الأهداف تشير إلى مشاريع state.plans نفسها، فكل تقدّم هنا ينعكس على الأرشيف تلقائياً.
     function cgAddDuration(startMs, n, unit) {
       const d = new Date(startMs);
       if (unit === "hour") d.setHours(d.getHours() + n);
@@ -2698,221 +2782,462 @@
       if (item.mode === "part") { const a = item.amount || 0; if (a <= 0) return 0; return Math.max(0, Math.min(1, (cgMetric(p) - (item.baseline || 0)) / a)); }
       return goalProgress(p);
     }
-    function cgOverall(run) { if (!run || !run.items.length) return 0; return run.items.reduce((s, it) => s + cgItemProgress(it), 0) / run.items.length; }
-    function cgCountParts(ms) {
-      ms = Math.max(0, ms);
-      return { d: Math.floor(ms / 864e5), h: Math.floor(ms % 864e5 / 36e5), m: Math.floor(ms % 36e5 / 6e4), s: Math.floor(ms % 6e4 / 1e3) };
+    function cgOverall(run) { const its = ((run && run.items) || []).filter(cgItemPlan); if (!its.length) return 0; return its.reduce((s, it) => s + cgItemProgress(it), 0) / its.length; }
+    function cgCountParts(ms) { ms = Math.max(0, ms); return { d: Math.floor(ms / 864e5), h: Math.floor(ms % 864e5 / 36e5), m: Math.floor(ms % 36e5 / 6e4), s: Math.floor(ms % 6e4 / 1e3) }; }
+    function cgPhase(run, now) { return now < run.startMs ? "pending" : now >= run.endMs ? "ended" : "active"; }
+    function cgTimePct(run, now) { const t = run.endMs - run.startMs; return t > 0 ? Math.max(0, Math.min(1, (now - run.startMs) / t)) : 1; }
+    const CG_T = { hours: { ic: "⏱️", nm: "ساعات" }, points: { ic: "⭐", nm: "نقاط" }, tasks: { ic: "✅", nm: "مهام" } };
+    function cgT(p) { return p.type === "tasks" ? "tasks" : p.type === "points" ? "points" : "hours"; }
+    // صيغ العدد العربية: واحد/مثنّى/جمع (3–10)/تمييز (11+)
+    function cgPl(n, k) {
+      const W = { day: ["يوم واحد", "يومان", "أيام", "يوماً"], hour: ["ساعة واحدة", "ساعتان", "ساعات", "ساعة"], min: ["دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة"], goal: ["هدف واحد", "هدفان", "أهداف", "هدفاً"], proj: ["مشروع واحد", "مشروعان", "مشاريع", "مشروعاً"] }[k];
+      if (n === 1) return W[0]; if (n === 2) return W[1]; return toArDigits(n) + " " + (n <= 10 ? W[2] : W[3]);
     }
-    function cgCountHTML(run) {
-      const rem = run.endMs - Date.now();
-      if (rem <= 0) return "<div class='cg-ended'>⏱️ انتهت فترة التحدّي</div>";
-      const p = cgCountParts(rem);
-      const cell = (v, l) => "<div class='cg-cell'><b>" + toArDigits(v) + "</b><span>" + l + "</span></div>";
-      return "<div class='cg-count'>" + cell(p.d, "يوم") + cell(p.h, "ساعة") + cell(p.m, "دقيقة") + cell(p.s, "ثانية") + "</div>";
+    function cgDurText(ms) {
+      const mins = Math.max(1, Math.round(ms / 6e4)), d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60);
+      if (d >= 1) return cgPl(d, "day") + (h && d < 3 ? " و" + cgPl(h, "hour") : "");
+      if (h >= 1) return cgPl(h, "hour");
+      return cgPl(mins, "min");
     }
-    function updateCgCountdown() {
-      const host = document.getElementById("cgCountHost");
-      if (!host || !state.challengeRun) return;
-      const wasEnded = host.dataset.ended === "1";
-      const rem = state.challengeRun.endMs - Date.now();
-      if (rem <= 0 && !wasEnded) { renderChallenge(); return; }
-      if (rem > 0) host.innerHTML = cgCountHTML(state.challengeRun);
+    function cgFmtTime(ms) { const d = new Date(ms); let h = d.getHours(); const ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; return toArDigits(h + ":" + String(d.getMinutes()).padStart(2, "0")) + " " + ap; }
+    function cgFmtDate(ms, withTime) { const d = new Date(ms); return AR_DAYS[d.getDay()] + " " + toArDigits(d.getDate()) + " " + AR_MONTHS[d.getMonth()] + (withTime ? " · " + cgFmtTime(ms) : ""); }
+    function cgIsHourly(run) { return run.durMode !== "range" && run.durUnit === "hour"; }
+    function cgOpenMs(p) { const now = Date.now(); return (p.sessions || []).filter(s => !s.manual && s.end == null).reduce((a, s) => a + (now - s.start), 0); }
+    // أرقام الهدف: المنجَز والمطلوب والمتبقّي بوحدة المشروع
+    function cgGoalNums(it, p) {
+      const u = cgUnitLabelOf(p);
+      if (it.mode === "part") { const g = Math.max(0, cgMetric(p) - (it.baseline || 0)), a = it.amount || 0; return { have: g, need: a, rem: Math.max(0, a - g), u }; }
+      if (p.type === "tasks") { const n = projectTasks(p.id).length, d = projectTasksDone(p.id); return { have: d, need: n, rem: Math.max(0, n - d), u }; }
+      if (p.target > 0) { const c = goalCurrent(p); return { have: c, need: p.target, rem: Math.max(0, p.target - c), u }; }
+      return null;
     }
+    function cgNumsHTML(it, p) {
+      const n = cgGoalNums(it, p);
+      if (!n) return "<b>" + (isComplete(p) ? "مكتمل" : "قيد التنفيذ") + "</b>";
+      return "<b>" + fmtNum(n.have) + " / " + fmtNum(n.need) + "</b> " + n.u + (n.rem > 0 ? " · متبقٍّ " + fmtNum(n.rem) : "");
+    }
+    function cgRingSVG(pct, color) {
+      const r = 44, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, pct));
+      return "<svg viewBox='0 0 104 104' aria-hidden='true'><circle cx='52' cy='52' r='" + r + "' fill='none' stroke='rgba(255,255,255,.12)' stroke-width='9'/>" +
+        (v > 0 ? "<circle cx='52' cy='52' r='" + r + "' fill='none' stroke='" + color + "' stroke-width='9' stroke-linecap='round' stroke-dasharray='" + c.toFixed(2) +
+          "' stroke-dashoffset='" + (c * (1 - v)).toFixed(2) + "' transform='rotate(-90 52 52)'/>" : "") + "</svg>";
+    }
+    function cgCountdownHTML(run) {
+      const now = Date.now(), ph = cgPhase(run, now);
+      if (ph === "ended") return "<div class='cx-ended'>⏱️ انتهى وقت التحدّي</div>";
+      const p = cgCountParts((ph === "pending" ? run.startMs : run.endMs) - now);
+      const u = (v, l) => "<div class='cx-cu'><b>" + toArDigits(String(v).padStart(2, "0")) + "</b><span>" + l + "</span></div>";
+      const s = "<div class='cx-sep'>:</div>";
+      return "<div class='cx-count-cap'>" + (ph === "pending" ? "يبدأ التحدّي بعد" : "الوقت المتبقّي") + "</div>" +
+        "<div class='cx-count'>" + u(p.d, "يوم") + s + u(p.h, "ساعة") + s + u(p.m, "دقيقة") + s + u(p.s, "ثانية") + "</div>";
+    }
+    // الوتيرة: مقارنة نسبة الإنجاز بنسبة الوقت المنقضي
+    function cgPace(run, now) {
+      const ph = cgPhase(run, now), ach = cgOverall(run), pc = Math.round(ach * 100);
+      if (ph === "pending") return { c: "idle", ic: "🕓", t: "يبدأ " + cgFmtDate(run.startMs, cgIsHourly(run)) + " — استعدّ" };
+      if (ach >= 1) return { c: "ahead", ic: "🏆", t: ph === "ended" ? "أحسنت! أنجزت كل أهداف التحدّي" : "أنجزت كل الأهداف قبل الموعد!" };
+      if (ph === "ended") return { c: "behind", ic: "🏁", t: "انتهى التحدّي بإنجاز " + toArDigits(pc) + "٪ من الأهداف" };
+      const diff = Math.round((ach - cgTimePct(run, now)) * 100);
+      if (diff >= 5) return { c: "ahead", ic: "🚀", t: "متقدّم على الوقت بـ " + toArDigits(diff) + "٪ — استمرّ" };
+      if (diff >= -5) return { c: "ontrack", ic: "✓", t: "على المسار — حافظ على الوتيرة" };
+      return { c: "behind", ic: "⚠️", t: "متأخّر عن الوقت بـ " + toArDigits(-diff) + "٪ — ركّز على المتبقّي" };
+    }
+
     function renderChallenge() {
       const wrap = els.challengeBody; if (!wrap) return;
       wrap.replaceChildren();
       const run = state.challengeRun;
-      const hero = document.createElement("div"); hero.className = "cg-hero";
-      if (run) {
-        const pct = Math.round(cgOverall(run) * 100);
-        const ended = run.endMs - Date.now() <= 0;
-        const doneN = run.items.filter(it => cgItemProgress(it) >= 1).length;
-        hero.innerHTML =
-          "<div class='cg-kicker'>🏁 التحدّي الحالي</div>" +
-          "<div class='cg-name'>" + escapeHtml(run.name || "تحدٍّ بلا اسم") + "</div>" +
-          "<div class='cg-dates'>" + fmtDateShort(toDateInput(run.startMs)) + " ← " + fmtDateShort(toDateInput(run.endMs)) + "</div>" +
-          "<div id='cgCountHost'" + (ended ? " data-ended='1'" : "") + ">" + cgCountHTML(run) + "</div>" +
-          "<div class='cg-summary'>" +
-            "<div class='cg-sm'><b>" + toArDigits(pct) + "٪</b><span>أنجزت</span></div>" +
-            "<div class='cg-sm'><b>" + toArDigits(100 - pct) + "٪</b><span>المتبقّي</span></div>" +
-            "<div class='cg-sm'><b>" + toArDigits(doneN) + " / " + toArDigits(run.items.length) + "</b><span>أهداف مكتملة</span></div>" +
-          "</div>" +
-          "<div class='cg-herobar'><div class='cg-hb-track'><div class='cg-hb-fill' style='width:" + Math.min(100, pct) + "%'></div></div></div>";
-      } else {
-        hero.innerHTML =
-          "<div class='cg-kicker'>🏁 التحدّي</div>" +
-          "<div class='cg-name'>لا يوجد تحدٍّ نشط</div>" +
-          "<div class='cg-dates'>حدِّد فترةً زمنيّة وأهدافاً من أرشيفك، وابدأ السباق.</div>";
-      }
+      if (!run) { wrap.append(cgEmptyView()); return; }
+      const now = Date.now(), ph = cgPhase(run, now), ach = cgOverall(run);
+      const items = run.items.filter(cgItemPlan);
+      const doneN = items.filter(it => cgItemProgress(it) >= 1).length;
+      const tp = ph === "pending" ? 0 : cgTimePct(run, now);
+      const rp = cgCountParts(ph === "pending" ? run.startMs - now : run.endMs - now);
+      const big = ph === "ended" ? { v: 0, u: "انتهى" } : rp.d >= 1 ? { v: rp.d, u: "يوم" } : rp.h >= 1 ? { v: rp.h, u: "ساعة" } : { v: rp.m, u: "دقيقة" };
+      const hourly = cgIsHourly(run);
+      const status = ph === "active" ? ["live", "نشط الآن"] : ph === "pending" ? ["soon", "لم يبدأ بعد"] : ["over", "منتهٍ"];
+      const pace = cgPace(run, now);
+      const hero = document.createElement("div"); hero.className = "cx-hero";
+      hero.innerHTML =
+        "<div class='cx-hero-top'><div class='cx-kicker'>🏁 التحدّي</div><span class='cx-status " + status[0] + "'><i></i>" + status[1] + "</span></div>" +
+        "<div class='cx-name'>" + escapeHtml(run.name || "تحدّي بلا اسم") + "</div>" +
+        "<div class='cx-dates'>📅 " + cgFmtDate(run.startMs, hourly) + " ← " + cgFmtDate(run.endMs, hourly) + " · " + cgDurText(run.endMs - run.startMs) + "</div>" +
+        "<div class='cx-rings'>" +
+          "<div class='cx-ring'><div class='cx-ring-c'>" + cgRingSVG(tp, "#F59E0B") + "<div class='cx-ring-v'><b>" + toArDigits(big.v) + "</b><small>" + big.u + "</small></div></div>" +
+            "<div class='cx-ring-l'>الوقت المتبقّي</div><div class='cx-ring-s'>مضى " + toArDigits(Math.round(tp * 100)) + "٪ من المدّة</div></div>" +
+          "<div class='cx-ring'><div class='cx-ring-c'>" + cgRingSVG(ach, "#34D399") + "<div class='cx-ring-v'><b>" + toArDigits(Math.round(ach * 100)) + "<em>٪</em></b><small>مُنجَز</small></div></div>" +
+            "<div class='cx-ring-l'>الإنجاز</div><div class='cx-ring-s'>" + toArDigits(doneN) + " من " + cgPl(items.length, "goal") + " مكتملة</div></div>" +
+        "</div>" +
+        "<div class='cx-pace " + pace.c + "'><span class='cx-pace-ic'>" + pace.ic + "</span><span>" + pace.t + "</span></div>" +
+        "<div id='cgCountHost' class='cx-countwrap' data-ph='" + ph + "'>" + cgCountdownHTML(run) + "</div>";
       wrap.append(hero);
 
-      const ctaWrap = document.createElement("div"); ctaWrap.className = "cg-cta-wrap";
-      const cta = document.createElement("button"); cta.className = "cg-cta";
-      cta.innerHTML = run ? "<span class='cg-cta-ic'>⚙️</span> إدارة التحدّي" : "<span class='cg-cta-ic'>🏁</span> ابدأ تحدياً";
-      cta.onclick = () => openChallengeDlg(state.challengeRun);
-      ctaWrap.append(cta); wrap.append(ctaWrap);
+      // الزر البارز المرتفع في منتصف الصفحة
+      const ctaW = document.createElement("div"); ctaW.className = "cx-cta-wrap";
+      const cta = document.createElement("button"); cta.className = "cx-cta";
+      if (ph === "ended") { cta.innerHTML = "<span>🏁</span> ابدأ تحدّياً جديداً"; cta.onclick = () => openCgFlow(null, 1); }
+      else { cta.innerHTML = "<span>⚙️</span> إدارة التحدّي"; cta.onclick = () => openCgFlow(run, 1); }
+      ctaW.append(cta); wrap.append(ctaW);
 
-      if (!run) {
-        const e = document.createElement("div"); e.className = "cg-empty";
-        e.textContent = "اختر مشاريع من الأرشيف — كاملةً أو أجزاءً منها — وحدِّد مدّة التحدّي، ثم تابع العدّ التنازلي حتى تُنجزها.";
-        wrap.append(e); return;
+      // الأهداف: قيد الإنجاز أولاً ثم المكتملة
+      const pend = [], done = [];
+      run.items.forEach((it, idx) => { if (cgItemPlan(it)) (cgItemProgress(it) >= 1 ? done : pend).push(idx); });
+      const sec = document.createElement("div"); sec.className = "cx-sec";
+      const sh = document.createElement("div"); sh.className = "cx-sec-h";
+      sh.innerHTML = "<div class='cx-sec-t'>الأهداف <span class='cx-badge'>" + toArDigits(items.length) + "</span></div>";
+      if (ph !== "ended") { const l = document.createElement("button"); l.className = "cx-link"; l.textContent = "＋ تعديل الأهداف"; l.onclick = () => openCgFlow(run, 2); sh.append(l); }
+      sec.append(sh);
+      if (!pend.length && done.length) { const n = document.createElement("div"); n.className = "cx-note"; n.textContent = "🎉 كل الأهداف مكتملة!"; sec.append(n); }
+      for (const idx of pend) sec.append(cgGoalCard(run, idx));
+      wrap.append(sec);
+      if (done.length) {
+        const ds = document.createElement("div"); ds.className = "cx-sec";
+        ds.innerHTML = "<div class='cx-sec-h'><div class='cx-sec-t'>مكتملة <span class='cx-badge ok'>" + toArDigits(done.length) + "</span></div></div>";
+        for (const idx of done) ds.append(cgGoalCard(run, idx));
+        wrap.append(ds);
       }
+      const foot = document.createElement("div"); foot.className = "cx-foot";
+      const end = document.createElement("button"); end.className = "cx-ghost danger";
+      end.textContent = ph === "ended" ? "إغلاق التحدّي" : "إنهاء التحدّي";
+      end.onclick = () => { if (confirm(ph === "ended" ? "إغلاق التحدّي المنتهي؟" : "إنهاء التحدّي الآن؟ تقدّم مشاريعك محفوظ في الأرشيف.")) { state.challengeRun = null; save(); renderChallenge(); } };
+      foot.append(end); wrap.append(foot);
+    }
+    function cgGoalCard(run, idx) {
+      const it = run.items[idx], p = cgItemPlan(it), t = cgT(p);
+      const prog = cgItemProgress(it), pc = Math.round(prog * 100), done = prog >= 1, running = t === "hours" && isRunning(p);
+      const card = document.createElement("div"); card.className = "cx-goal cx-t-" + t + (done ? " done" : "");
+      card.dataset.idx = idx; if (running) card.dataset.live = "1";
+      const pr0 = programOf(p);
+      const head = document.createElement("div"); head.className = "cx-g-head"; head.title = "تفاصيل المشروع";
+      head.innerHTML = "<div class='cx-ic'>" + (done ? "✓" : CG_T[t].ic) + "</div>" +
+        "<div class='cx-g-txt'><div class='cx-g-nm'>" + escapeHtml(p.name) + "</div><div class='cx-g-sub'>" + escapeHtml(pr0 ? pr0.name : "بلا برنامج") + " · " + CG_T[t].nm + "</div></div>" +
+        "<span class='cx-chip" + (it.mode === "part" ? " part" : "") + "'>" + (it.mode === "part" ? "جزء" : "كامل") + "</span>";
+      head.onclick = () => openItem(p);
+      const pr = document.createElement("div"); pr.className = "cx-g-prog";
+      pr.innerHTML = "<div class='cx-bar'><i style='width:" + Math.min(100, pc) + "%'></i></div><span class='cx-pct'>" + toArDigits(pc) + "٪</span>";
+      const foot = document.createElement("div"); foot.className = "cx-g-foot";
+      const nums = document.createElement("div"); nums.className = "cx-g-nums"; nums.innerHTML = cgNumsHTML(it, p);
+      const acts = document.createElement("div"); acts.className = "cx-acts";
+      if (t === "points") {
+        const mk = (txt, d, lbl) => {
+          const b = document.createElement("button"); b.className = "cx-btn round"; b.textContent = txt; b.setAttribute("aria-label", lbl);
+          b.onclick = () => { p.current = Math.max(0, (p.current || 0) + d); if (p.target > 0) p.done = goalCurrent(p) >= p.target; p.ptsAt = Date.now(); delete p._prevCurrent; touchDomain(planDomain(p)); save(); renderChallenge(); };
+          return b;
+        };
+        acts.append(mk("−", -1, "إنقاص نقطة"), mk("+", 1, "إضافة نقطة"));
+      } else if (t === "hours") {
+        const b = document.createElement("button"); b.className = "cx-btn " + (running ? "running" : "primary");
+        b.textContent = running ? "⏸ " + fmtClock(cgOpenMs(p)) : "▶ ابدأ"; b.setAttribute("aria-label", running ? "إيقاف المؤقّت" : "بدء المؤقّت");
+        b.onclick = () => { running ? stopItem(p) : startItem(p); };
+        acts.append(b);
+      } else {
+        const b = document.createElement("button"); b.className = "cx-btn primary"; b.textContent = "📋 المهام";
+        b.onclick = () => openProjTasks({ kind: "project", id: p.id, title: "📄 " + p.name });
+        acts.append(b);
+      }
+      foot.append(nums, acts);
+      card.append(head, pr, foot);
+      return card;
+    }
+    function cgUpdateGoalLive(el) {
+      const run = state.challengeRun; if (!run) return;
+      const it = run.items[+el.dataset.idx], p = it && cgItemPlan(it); if (!p) return;
+      const pc = Math.round(cgItemProgress(it) * 100);
+      const bar = el.querySelector(".cx-bar > i"); if (bar) bar.style.width = Math.min(100, pc) + "%";
+      const pct = el.querySelector(".cx-pct"); if (pct) pct.textContent = toArDigits(pc) + "٪";
+      const nums = el.querySelector(".cx-g-nums"); if (nums) nums.innerHTML = cgNumsHTML(it, p);
+      const btn = el.querySelector(".cx-btn.running"); if (btn) btn.textContent = "⏸ " + fmtClock(cgOpenMs(p));
+    }
+    function cgEmptyView() {
+      const box = document.createElement("div"); box.className = "cx-empty";
+      box.innerHTML = "<div class='cx-empty-ic'>🏁</div><h2>ابدأ تحدّيك القادم</h2>" +
+        "<p>حوِّل مشاريعك إلى سباقٍ قصير المدى: حدِّد فترةً زمنيّة، واختر أهدافك من الأرشيف، وتابع العدّ التنازلي حتى تُنجزها.</p>";
+      const cta = document.createElement("button"); cta.className = "cx-cta solo"; cta.innerHTML = "<span>🏁</span> ابدأ تحدّياً جديداً";
+      cta.onclick = () => openCgFlow(null, 1);
+      box.append(cta);
+      const steps = document.createElement("div"); steps.className = "cx-steps";
+      steps.innerHTML = [["⏳", "حدِّد المدّة"], ["🎯", "اختر الأهداف"], ["🏆", "أنجز قبل الصفر"]]
+        .map((s, i) => "<div class='cx-step'><b>" + toArDigits(i + 1) + "</b><span class='cx-step-ic'>" + s[0] + "</span><span class='cx-step-t'>" + s[1] + "</span></div>").join("");
+      box.append(steps);
+      return box;
+    }
 
-      const st = document.createElement("div"); st.className = "cg-sec-title";
-      st.textContent = "🎯 أهداف التحدّي (" + toArDigits(run.items.length) + ")";
-      wrap.append(st);
-      for (const it of run.items) {
-        const p = cgItemPlan(it); if (!p) continue;
-        const prog = cgItemProgress(it); const pc = Math.round(prog * 100); const done = prog >= 1;
-        const card = document.createElement("div"); card.className = "cg-goal" + (done ? " done" : "");
-        const top = document.createElement("div"); top.className = "cg-goal-top";
-        top.innerHTML = "<span class='cg-goal-nm'>" + (done ? "✓ " : "") + escapeHtml(p.name) + "</span>" +
-          "<span class='cg-goal-tag'>" + (it.mode === "part" ? "جزء" : "كامل") + " · " + typeLabel(p.type) + "</span>";
-        const sub = document.createElement("div"); sub.className = "cg-goal-sub";
-        if (it.mode === "part") {
-          const gained = Math.max(0, cgMetric(p) - (it.baseline || 0));
-          sub.textContent = "أنجزت " + fmtNum(gained) + " من " + fmtNum(it.amount || 0) + " " + cgUnitLabelOf(p) + " خلال التحدّي (" + toArDigits(pc) + "٪)";
-        } else if (p.type === "tasks") {
-          sub.textContent = toArDigits(projectTasksDone(p.id)) + " / " + toArDigits(projectTasks(p.id).length) + " مهمة (" + toArDigits(pc) + "٪)";
-        } else if (p.target > 0) {
-          sub.textContent = fmtNum(goalCurrent(p)) + " / " + fmtNum(p.target) + " " + cgUnitLabelOf(p) + " (" + toArDigits(pc) + "٪)";
-        } else { sub.textContent = done ? "مكتمل" : "قيد التنفيذ"; }
-        const bar = document.createElement("div"); bar.className = "cg-goal-bar";
-        const fill = document.createElement("div"); fill.className = "cg-goal-fill"; fill.style.width = Math.min(100, pc) + "%"; bar.append(fill);
-        card.append(top, sub, bar);
-        card.onclick = () => { if (p.type === "tasks") gotoProjectTasks(p); else openItem(p); };
-        wrap.append(card);
+    // ══ مسار إنشاء/تعديل التحدّي: شاشة كاملة من 3 خطوات (التفاصيل ← الأهداف ← المراجعة) ══
+    const CG_PRESETS = [
+      { k: "1d", n: 1, unit: "day", t: "يوم" }, { k: "3d", n: 3, unit: "day", t: "3 أيام" }, { k: "1w", n: 1, unit: "week", t: "أسبوع" },
+      { k: "2w", n: 2, unit: "week", t: "أسبوعان" }, { k: "1m", n: 1, unit: "month", t: "شهر" }, { k: "3m", n: 3, unit: "month", t: "3 أشهر" }
+    ];
+    const CG_UNITS = [["hour", "ساعات"], ["day", "أيام"], ["week", "أسابيع"], ["month", "أشهر"]];
+    const CG_STEPS = ["التفاصيل", "الأهداف", "المراجعة"];
+    const cgf = { step: 1, editing: false, name: "", dmode: "preset", preset: "1w", n: 7, unit: "day", from: "", to: "", sel: new Map(), search: "", tf: "all", open: new Set(), lastStep: 0 };
+    const cgFlowEl = document.getElementById("cgFlow");
+    const cgfBody = document.getElementById("cgfBody"), cgfFoot = document.getElementById("cgfFoot");
+    function cgDomKey(p) { const d = planDomain(p); return DOMAINS.some(x => x.id === d) ? d : "__nodom__"; }
+    function cgDefaultAmount(p) { const n = cgGoalNums({ mode: "whole" }, p), rem = n ? n.rem : 0; return rem > 0 ? Math.max(1, Math.ceil(rem / 2)) : 1; }
+    function openCgFlow(run, step) {
+      Object.assign(cgf, { editing: !!run, step: step || 1, lastStep: 0, search: "", tf: "all", open: new Set(), sel: new Map(), name: "",
+        dmode: "preset", preset: "1w", n: 7, unit: "day", from: toDateInput(Date.now()), to: toDateInput(Date.now() + 7 * 864e5) });
+      if (run) {
+        cgf.name = run.name || "";
+        if (run.durMode === "range") { cgf.dmode = "range"; cgf.from = toDateInput(run.startMs); cgf.to = toDateInput(run.endMs); }
+        else { const pr = CG_PRESETS.find(x => x.n === run.durN && x.unit === run.durUnit); if (pr) cgf.preset = pr.k; else { cgf.dmode = "custom"; cgf.n = run.durN || 7; cgf.unit = run.durUnit || "day"; } }
+        for (const it of run.items) if (cgItemPlan(it)) cgf.sel.set(it.planId, { mode: it.mode, amount: it.amount || 0, _baseline: it.baseline, _oldMode: it.mode });
+        for (const pid of cgf.sel.keys()) { const p = state.plans.find(x => x.id === pid); if (p) cgf.open.add(cgDomKey(p)); }
       }
-      const endBtn = document.createElement("button"); endBtn.className = "cg-end-btn"; endBtn.textContent = "🏁 إنهاء التحدّي";
-      endBtn.onclick = () => { if (confirm("إنهاء التحدّي الحالي؟ (تقدّم المشاريع محفوظ في الأرشيف)")) { state.challengeRun = null; save(); renderChallenge(); } };
-      wrap.append(endBtn);
+      cgFlowEl.hidden = false; document.body.classList.add("cgf-lock");
+      cgfRender();
     }
-
-    // ── نافذة إنشاء/إدارة التحدّي ──
-    let cgSel = {}; // planId -> { on, mode, amount }
-    let cgUnit = "day", cgMode = "dur", cgSearch = "";
-    const challengeDlg = document.getElementById("challengeDlg");
-    const cgParseN = (v) => parseInt(String(v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10) || 0;
-    // حساب بداية/نهاية التحدّي حسب الوضع (مدّة أو تاريخَين)؛ null إذا كان المدى غير صالح
-    function cgComputeRange() {
-      if (cgMode === "range") {
-        const f = document.getElementById("cdFrom").value, t = document.getElementById("cdTo").value;
-        if (!f || !t) return null;
-        const s = new Date(f + "T00:00:00").getTime(), e = new Date(t + "T23:59:59").getTime();
-        if (!(e > s)) return null;
-        return { startMs: s, endMs: e };
+    function closeCgFlow() { cgFlowEl.hidden = true; document.body.classList.remove("cgf-lock"); }
+    function cgfRange() {
+      if (cgf.dmode === "range") {
+        if (!cgf.from || !cgf.to) return null;
+        const s = new Date(cgf.from + "T00:00:00").getTime(), e = new Date(cgf.to + "T23:59:59").getTime();
+        return e > s ? { startMs: s, endMs: e, durMode: "range", durN: null, durUnit: null } : null;
       }
-      const n = Math.max(1, cgParseN(document.getElementById("cdDurN").value) || 1);
-      const existing = state.challengeRun;
-      const s = (existing && existing.durMode !== "range") ? existing.startMs : Date.now();
-      return { startMs: s, endMs: cgAddDuration(s, n, cgUnit), durN: n, durUnit: cgUnit };
+      const pr = cgf.dmode === "preset" ? CG_PRESETS.find(x => x.k === cgf.preset) : null;
+      const n = pr ? pr.n : Math.max(1, cgf.n || 1), unit = pr ? pr.unit : cgf.unit;
+      const ex = cgf.editing && state.challengeRun;
+      const s = (ex && ex.durMode !== "range") ? ex.startMs : Date.now();
+      return { startMs: s, endMs: cgAddDuration(s, n, unit), durMode: "dur", durN: n, durUnit: unit };
     }
-    function cgRefreshEnd() {
-      const r = cgComputeRange(); const host = document.getElementById("cdEnd");
-      if (!r) { host.textContent = "⚠️ حدِّد تاريخ البداية والنهاية (النهاية بعد البداية)"; return; }
-      const days = Math.max(1, Math.round((r.endMs - r.startMs) / 864e5));
-      host.textContent = "⏳ " + fmtDateShort(toDateInput(r.startMs)) + " ← " + fmtDateShort(toDateInput(r.endMs)) + " · " + toArDigits(days) + " يوم";
+    function cgfRender() {
+      document.getElementById("cgfTitle").textContent = cgf.editing ? "تعديل التحدّي" : "تحدٍّ جديد";
+      document.getElementById("cgfSteps").innerHTML = CG_STEPS.map((_, i) => "<i class='" + (i < cgf.step ? "on" : "") + "'></i>").join("");
+      document.getElementById("cgfStepLbl").textContent = "الخطوة " + toArDigits(cgf.step) + " من 3 · " + CG_STEPS[cgf.step - 1];
+      document.getElementById("cgfBack").disabled = cgf.step === 1;
+      const inner = document.createElement("div"); inner.className = "cgf-inner";
+      if (cgf.step === 1) cgfStep1(inner); else if (cgf.step === 2) cgfStep2(inner); else cgfStep3(inner);
+      const keep = cgfBody.scrollTop;
+      cgfBody.replaceChildren(inner);
+      cgfBody.scrollTop = cgf.lastStep === cgf.step ? keep : 0;
+      cgf.lastStep = cgf.step;
+      cgfRenderFoot();
     }
-    function cgPickItem(p) {
-      const sel = cgSel[p.id] || { on: false, mode: "whole", amount: 0 };
-      const unit = cgUnitLabelOf(p);
-      const it = document.createElement("div"); it.className = "cd-pitem" + (sel.on ? " on" : "");
-      const row = document.createElement("div"); row.className = "cd-pi-row";
-      const chk = document.createElement("button"); chk.type = "button"; chk.className = "cd-pi-chk" + (sel.on ? " on" : ""); chk.textContent = sel.on ? "✓" : "";
-      const nm = document.createElement("span"); nm.className = "cd-pi-nm"; nm.textContent = p.name;
-      const tag = document.createElement("span"); tag.className = "cd-pi-tag"; tag.textContent = typeLabel(p.type);
-      row.append(chk, nm, tag);
-      const opts = document.createElement("div"); opts.className = "cd-pi-opts"; opts.hidden = !sel.on;
-      const seg = document.createElement("div"); seg.className = "cd-seg";
-      const bW = document.createElement("button"); bW.type = "button"; bW.textContent = "المشروع كامل"; bW.className = sel.mode === "whole" ? "on" : "";
-      const bP = document.createElement("button"); bP.type = "button"; bP.textContent = "جزء"; bP.className = sel.mode === "part" ? "on" : "";
-      const amt = document.createElement("input"); amt.className = "cd-amt"; amt.type = "text"; amt.inputMode = "decimal";
-      amt.placeholder = "0"; amt.value = sel.amount ? fmtNum(sel.amount) : ""; amt.hidden = sel.mode !== "part";
-      const unitLbl = document.createElement("span"); unitLbl.className = "cd-amt-unit"; unitLbl.textContent = unit; unitLbl.hidden = sel.mode !== "part";
-      seg.append(bW, bP); opts.append(seg, amt, unitLbl);
-      it.append(row, opts);
-      const showAmt = (v) => { amt.hidden = !v; unitLbl.hidden = !v; };
-      const setOn = (v) => { sel.on = v; cgSel[p.id] = sel; chk.classList.toggle("on", v); chk.textContent = v ? "✓" : ""; it.classList.toggle("on", v); opts.hidden = !v; };
-      chk.onclick = () => setOn(!sel.on);
-      nm.onclick = () => setOn(!sel.on);
-      bW.onclick = () => { sel.mode = "whole"; cgSel[p.id] = sel; bW.classList.add("on"); bP.classList.remove("on"); showAmt(false); if (!sel.on) setOn(true); };
-      bP.onclick = () => { sel.mode = "part"; cgSel[p.id] = sel; bP.classList.add("on"); bW.classList.remove("on"); showAmt(true); if (!sel.on) setOn(true); amt.focus(); };
-      amt.onchange = () => { sel.amount = Math.max(0, parseFloat(String(amt.value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 0); cgSel[p.id] = sel; };
-      return it;
+    function cgfStepper(val, step, min, onChange, unitLbl) {
+      const box = document.createElement("div"); box.className = "cgf-stepbox";
+      const w = document.createElement("div"); w.className = "cgf-stepr";
+      const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", "إنقاص");
+      const inp = document.createElement("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.value = fmtNum(val); inp.setAttribute("aria-label", "القيمة");
+      const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", "زيادة");
+      const parse = () => parseFloat(String(inp.value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) || 0;
+      const set = (v) => { v = Math.max(min, Math.round(v * 10) / 10); inp.value = fmtNum(v); onChange(v); };
+      minus.onclick = () => set(parse() - step); plus.onclick = () => set(parse() + step); inp.onchange = () => set(parse());
+      w.append(minus, inp, plus); box.append(w);
+      if (unitLbl) { const u = document.createElement("div"); u.className = "cgf-step-unit"; u.textContent = unitLbl; box.append(u); }
+      return box;
     }
-    function cgBuildPick() {
-      const host = document.getElementById("cdPick"); host.replaceChildren();
-      const q = cgSearch.trim();
-      const matches = state.plans.filter(p => !q || p.name.includes(q));
-      if (!matches.length) { const e = document.createElement("div"); e.className = "cd-pick-empty"; e.textContent = q ? "لا نتائج لبحثك." : "لا مشاريع في الأرشيف بعد."; host.append(e); return; }
-      const doms = (typeof domainsOrdered === "function" ? domainsOrdered() : DOMAINS);
-      const known = new Set(doms.map(d => d.id));
-      const groups = doms.map(d => ({ id: d.id, icon: d.icon, name: d.name })).concat([{ id: "__nodom__", icon: "📌", name: "بلا مجال" }]);
-      for (const d of groups) {
-        const list = matches.filter(p => d.id === "__nodom__" ? !known.has(planDomain(p)) : planDomain(p) === d.id)
-          .sort((a, b) => _byName((programOf(a) || {}).name, (programOf(b) || {}).name) || _byName(a.name, b.name));
-        if (!list.length) continue;
-        const head = document.createElement("div"); head.className = "cd-domhead"; head.textContent = d.icon + " " + d.name + " (" + toArDigits(list.length) + ")"; host.append(head);
-        for (const p of list) host.append(cgPickItem(p));
+    function cgfFillSummary(el) {
+      const r = cgfRange();
+      if (!r) { el.className = "cgf-sum bad"; el.innerHTML = "<div><b>⚠️ تاريخ النهاية يجب أن يكون بعد تاريخ البداية</b></div>"; return; }
+      const hourly = r.durUnit === "hour";
+      el.className = "cgf-sum";
+      el.innerHTML = "<div><small>يبدأ</small><b>" + cgFmtDate(r.startMs, hourly) + "</b></div><div><small>ينتهي</small><b>" + cgFmtDate(r.endMs, hourly) +
+        "</b></div><div><small>المدّة</small><b>" + cgDurText(r.endMs - r.startMs) + "</b></div>";
+    }
+    function cgfRefreshSummary() { const el = document.getElementById("cgfSum"); if (el) cgfFillSummary(el); }
+    function cgfStep1(inner) {
+      const g1 = document.createElement("div"); g1.className = "cgf-group";
+      g1.innerHTML = "<label class='cgf-label' for='cgfName'>اسم التحدّي</label>";
+      const nm = document.createElement("input"); nm.id = "cgfName"; nm.className = "cgf-input"; nm.type = "text"; nm.maxLength = 60; nm.placeholder = "مثال: تحدّي ديسمبر"; nm.value = cgf.name;
+      nm.oninput = () => { cgf.name = nm.value; };
+      const h = document.createElement("div"); h.className = "cgf-hint"; h.textContent = "اسم قصير يحفّزك — اختياري";
+      g1.append(nm, h);
+      const g2 = document.createElement("div"); g2.className = "cgf-group";
+      g2.innerHTML = "<div class='cgf-label'>مدّة التحدّي</div>";
+      const seg = document.createElement("div"); seg.className = "cgf-seg"; seg.setAttribute("role", "tablist");
+      [["preset", "مدد جاهزة"], ["custom", "مخصّصة"], ["range", "بالتاريخ"]].forEach(([k, t]) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.className = cgf.dmode === k ? "on" : "";
+        b.onclick = () => { cgf.dmode = k; cgfRender(); }; seg.append(b);
+      });
+      const card = document.createElement("div"); card.className = "cgf-card";
+      if (cgf.dmode === "preset") {
+        const chips = document.createElement("div"); chips.className = "cgf-chips";
+        for (const pr of CG_PRESETS) {
+          const b = document.createElement("button"); b.type = "button"; b.className = "cgf-chip" + (cgf.preset === pr.k ? " on" : ""); b.textContent = pr.t;
+          b.onclick = () => { cgf.preset = pr.k; chips.querySelectorAll(".cgf-chip").forEach(x => x.classList.toggle("on", x === b)); cgfRefreshSummary(); cgfRenderFoot(); };
+          chips.append(b);
+        }
+        card.append(chips);
+      } else if (cgf.dmode === "custom") {
+        const us = document.createElement("div"); us.className = "cgf-seg";
+        for (const [k, t] of CG_UNITS) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.className = cgf.unit === k ? "on" : ""; b.onclick = () => { cgf.unit = k; cgfRender(); }; us.append(b); }
+        card.append(us, cgfStepper(cgf.n, 1, 1, v => { cgf.n = Math.round(v); cgfRefreshSummary(); cgfRenderFoot(); }, CG_UNITS.find(u => u[0] === cgf.unit)[1]));
+      } else {
+        const dd = document.createElement("div"); dd.className = "cgf-dates";
+        const mk = (lbl, key) => {
+          const w = document.createElement("div"); w.className = "cgf-date";
+          const l = document.createElement("label"); l.textContent = lbl;
+          const i = document.createElement("input"); i.type = "date"; i.value = cgf[key]; i.onchange = () => { cgf[key] = i.value; cgfRefreshSummary(); cgfRenderFoot(); };
+          w.append(l, i); return w;
+        };
+        dd.append(mk("من", "from"), mk("إلى", "to")); card.append(dd);
+      }
+      const sum = document.createElement("div"); sum.id = "cgfSum"; cgfFillSummary(sum); card.append(sum);
+      g2.append(seg, card);
+      inner.append(g1, g2);
+    }
+    function cgfMatches(p) {
+      if (cgf.tf !== "all" && cgT(p) !== cgf.tf) return false;
+      const q = cgf.search.trim(); if (!q) return true;
+      const pr = programOf(p);
+      return p.name.includes(q) || !!(pr && pr.name.includes(q));
+    }
+    function cgfPlanSub(p) {
+      const pr = programOf(p), n = cgGoalNums({ mode: "whole" }, p);
+      return (pr ? pr.name : "بلا برنامج") + " · " + (isComplete(p) ? "✓ مكتمل" : n ? fmtNum(n.have) + " / " + fmtNum(n.need) + " " + n.u : CG_T[cgT(p)].nm);
+    }
+    function cgfStep2(inner) {
+      const intro = document.createElement("div"); intro.className = "cgf-hint";
+      intro.textContent = "اختر المشاريع التي ستعمل عليها خلال التحدّي، وفي الخطوة التالية تحدّد لكلٍّ منها: المشروع كاملاً أو جزءاً منه.";
+      const top = document.createElement("div"); top.className = "cgf-search";
+      const sb = document.createElement("div"); sb.className = "cgf-search-box";
+      const si = document.createElement("input"); si.className = "cgf-input"; si.type = "search"; si.placeholder = "ابحث باسم المشروع أو البرنامج"; si.value = cgf.search; si.setAttribute("aria-label", "بحث");
+      si.oninput = () => { cgf.search = si.value; cgfRenderList(); };
+      const ic = document.createElement("span"); ic.textContent = "🔎";
+      sb.append(si, ic);
+      const fl = document.createElement("div"); fl.className = "cgf-filters";
+      [["all", "الكل"], ["hours", "⏱️ ساعات"], ["points", "⭐ نقاط"], ["tasks", "✅ مهام"]].forEach(([k, t]) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "cgf-chip" + (cgf.tf === k ? " on" : ""); b.textContent = t;
+        b.onclick = () => { cgf.tf = k; fl.querySelectorAll(".cgf-chip").forEach(x => x.classList.toggle("on", x === b)); cgfRenderList(); };
+        fl.append(b);
+      });
+      top.append(sb, fl);
+      const list = document.createElement("div"); list.id = "cgfList"; list.className = "cgf-list";
+      inner.append(intro, top, list);
+      cgfRenderList(list);
+    }
+    function cgfRenderList(host) {
+      host = host || document.getElementById("cgfList"); if (!host) return;
+      host.replaceChildren();
+      const filtering = !!cgf.search.trim() || cgf.tf !== "all";
+      const doms = (typeof domainsOrdered === "function" ? domainsOrdered() : DOMAINS).map(d => ({ id: d.id, icon: d.icon, name: d.name }))
+        .concat([{ id: "__nodom__", icon: "📌", name: "بلا مجال" }]);
+      let any = false;
+      for (const d of doms) {
+        const all = state.plans.filter(p => cgDomKey(p) === d.id);
+        const list = all.filter(cgfMatches).sort((a, b) => _byName((programOf(a) || {}).name, (programOf(b) || {}).name) || _byName(a.name, b.name));
+        if (!list.length) continue; any = true;
+        const selN = all.filter(p => cgf.sel.has(p.id)).length, open = filtering || cgf.open.has(d.id);
+        const sec = document.createElement("div"); sec.className = "cgf-dom" + (open ? " open" : "");
+        const hd = document.createElement("div"); hd.className = "cgf-dom-h"; hd.setAttribute("role", "button"); hd.setAttribute("aria-expanded", open ? "true" : "false"); hd.tabIndex = 0;
+        hd.innerHTML = "<span class='cgf-dom-ic'>" + d.icon + "</span><span class='cgf-dom-nm'>" + escapeHtml(d.name) + "<small>" + cgPl(list.length, "proj") + "</small></span>" +
+          (selN ? "<span class='cgf-dom-sel'>" + toArDigits(selN) + " مختار</span>" : "") + "<span class='cgf-chev'>▾</span>";
+        hd.onclick = () => { if (cgf.open.has(d.id)) cgf.open.delete(d.id); else cgf.open.add(d.id); cgfRenderList(); };
+        hd.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hd.onclick(); } };
+        sec.append(hd);
+        if (open) {
+          const body = document.createElement("div"); body.className = "cgf-dom-b";
+          for (const p of list) {
+            const on = cgf.sel.has(p.id), t = cgT(p);
+            const row = document.createElement("div"); row.className = "cgf-row cx-t-" + t + (on ? " on" : "");
+            row.setAttribute("role", "checkbox"); row.setAttribute("aria-checked", on ? "true" : "false"); row.tabIndex = 0;
+            row.innerHTML = "<div class='cx-ic'>" + CG_T[t].ic + "</div><div class='cgf-row-t'><div class='cgf-row-nm'>" + escapeHtml(p.name) +
+              "</div><div class='cgf-row-sub'>" + escapeHtml(cgfPlanSub(p)) + "</div></div><div class='cgf-check'>" + (on ? "✓" : "") + "</div>";
+            row.onclick = () => { if (cgf.sel.has(p.id)) cgf.sel.delete(p.id); else cgf.sel.set(p.id, { mode: "whole", amount: cgDefaultAmount(p) }); cgfRenderList(); cgfRenderFoot(); };
+            row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.onclick(); } };
+            body.append(row);
+          }
+          sec.append(body);
+        }
+        host.append(sec);
+      }
+      if (!any) {
+        const e = document.createElement("div"); e.className = "cgf-empty";
+        e.textContent = state.plans.length ? "لا نتائج مطابقة — جرّب كلمة أخرى أو نوعاً آخر." : "لا مشاريع في الأرشيف بعد — أضِف مشاريعك من صفحة الأرشيف أولاً.";
+        host.append(e);
       }
     }
-    function openChallengeDlg(run) {
-      cgSel = {}; cgSearch = "";
-      document.getElementById("cdTitle").textContent = run ? "⚙️ إدارة التحدّي" : "🏁 تحدٍّ جديد";
-      document.getElementById("cdName").value = run ? (run.name || "") : "";
-      document.getElementById("cdSearch").value = "";
-      cgMode = (run && run.durMode === "range") ? "range" : "dur";
-      cgUnit = run && run.durUnit ? run.durUnit : "day";
-      document.getElementById("cdDurN").value = run && run.durN ? toArDigits(run.durN) : "7";
-      document.querySelectorAll("#cdUnits button").forEach(b => b.classList.toggle("on", b.dataset.unit === cgUnit));
-      // حقول التاريخ: من بيانات التحدّي أو افتراضياً من اليوم إلى بعد أسبوع
-      const today = toDateInput(Date.now());
-      document.getElementById("cdFrom").value = (run && run.durMode === "range") ? toDateInput(run.startMs) : today;
-      document.getElementById("cdTo").value = (run && run.durMode === "range") ? toDateInput(run.endMs) : toDateInput(Date.now() + 7 * 864e5);
-      cgApplyMode();
-      if (run) for (const it of run.items) cgSel[it.planId] = { on: true, mode: it.mode, amount: it.amount || 0, _baseline: it.baseline, _oldMode: it.mode };
-      cgRefreshEnd(); cgBuildPick();
-      challengeDlg.showModal();
+    function cgfStep3(inner) {
+      const head = document.createElement("div"); head.className = "cgf-card";
+      const tp = document.createElement("div"); tp.className = "cgf-rv-top";
+      tp.innerHTML = "<div class='cgf-rv-name'>" + escapeHtml(cgf.name.trim() || "تحدّي بلا اسم") + "</div>";
+      const ed = document.createElement("button"); ed.type = "button"; ed.className = "cx-link"; ed.textContent = "تعديل"; ed.onclick = () => { cgf.step = 1; cgfRender(); };
+      tp.append(ed);
+      const s2 = document.createElement("div"); cgfFillSummary(s2);
+      head.append(tp, s2);
+      const g = document.createElement("div"); g.className = "cgf-group";
+      g.innerHTML = "<div class='cgf-label'>حدِّد هدفك في كل مشروع</div><div class='cgf-hint'>«المشروع كاملاً»: إكماله حتى النهاية. «جزء منه»: مقدار تُنجزه خلال فترة التحدّي، ويُحسب من لحظة البدء.</div>";
+      inner.append(head, g);
+      if (!cgf.sel.size) { const e = document.createElement("div"); e.className = "cgf-empty"; e.textContent = "لم تختر أهدافاً بعد."; inner.append(e); }
+      for (const [pid, s] of cgf.sel) { const p = state.plans.find(x => x.id === pid); if (p) inner.append(cgfReviewCard(p, s)); }
+      const add = document.createElement("button"); add.type = "button"; add.className = "cgf-add"; add.textContent = "＋ إضافة أهداف أخرى";
+      add.onclick = () => { cgf.step = 2; cgfRender(); };
+      inner.append(add);
     }
-    function cgApplyMode() {
-      document.querySelectorAll("#cdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === cgMode));
-      document.getElementById("cdDurRow").hidden = cgMode !== "dur";
-      document.getElementById("cdRangeRow").hidden = cgMode !== "range";
+    function cgfReviewCard(p, s) {
+      const t = cgT(p), n = cgGoalNums({ mode: "whole" }, p);
+      const card = document.createElement("div"); card.className = "cgf-goal cx-t-" + t;
+      const h = document.createElement("div"); h.className = "cgf-goal-h";
+      h.innerHTML = "<div class='cx-ic'>" + CG_T[t].ic + "</div><div class='cgf-row-t'><div class='cgf-row-nm'>" + escapeHtml(p.name) + "</div><div class='cgf-row-sub'>" + escapeHtml(cgfPlanSub(p)) + "</div></div>";
+      const x = document.createElement("button"); x.type = "button"; x.className = "cgf-x"; x.textContent = "✕"; x.setAttribute("aria-label", "إزالة الهدف");
+      x.onclick = () => { cgf.sel.delete(p.id); cgfRender(); };
+      h.append(x);
+      const seg = document.createElement("div"); seg.className = "cgf-seg";
+      [["whole", "المشروع كاملاً"], ["part", "جزء منه"]].forEach(([k, tt]) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = tt; b.className = s.mode === k ? "on" : "";
+        b.onclick = () => { s.mode = k; if (k === "part" && !(s.amount > 0)) s.amount = cgDefaultAmount(p); cgfRender(); };
+        seg.append(b);
+      });
+      card.append(h, seg);
+      if (s.mode === "part") {
+        const box = document.createElement("div"); box.className = "cgf-part";
+        box.innerHTML = "<div class='cgf-part-q'>كم تريد أن تُنجز خلال التحدّي؟</div>";
+        box.append(cgfStepper(s.amount || 1, 1, p.type === "hours" ? 0.5 : 1, v => { s.amount = v; cgfRenderFoot(); },
+          cgUnitLabelOf(p) + (n && n.rem > 0 ? " · المتبقّي في المشروع " + fmtNum(n.rem) : "")));
+        card.append(box);
+      } else {
+        const w = document.createElement("div"); w.className = "cgf-whole";
+        w.textContent = isComplete(p) ? "✓ هذا المشروع مكتمل بالفعل" : n ? "الهدف: إكمال المشروع — المتبقّي " + fmtNum(n.rem) + " " + n.u : "الهدف: إكمال المشروع";
+        card.append(w);
+      }
+      return card;
     }
-    document.querySelectorAll("#cdMode button").forEach(b => { b.onclick = () => { cgMode = b.dataset.m; cgApplyMode(); cgRefreshEnd(); }; });
-    document.querySelectorAll("#cdUnits button").forEach(b => { b.onclick = () => { cgUnit = b.dataset.unit; document.querySelectorAll("#cdUnits button").forEach(x => x.classList.toggle("on", x === b)); cgRefreshEnd(); }; });
-    document.getElementById("cdDurN").oninput = cgRefreshEnd;
-    document.getElementById("cdFrom").onchange = cgRefreshEnd;
-    document.getElementById("cdTo").onchange = cgRefreshEnd;
-    document.getElementById("cdSearch").oninput = (e) => { cgSearch = e.target.value; cgBuildPick(); };
-    document.getElementById("cdX").onclick = () => challengeDlg.close();
-    document.getElementById("cdCancel").onclick = () => challengeDlg.close();
-    document.getElementById("cdSave").onclick = () => {
-      const r = cgComputeRange();
-      if (!r) { alert("حدِّد تاريخ البداية والنهاية (النهاية بعد البداية)."); return; }
+    function cgfRenderFoot() {
+      const f = document.createElement("div"); f.className = "cgf-foot-in";
+      const info = document.createElement("div"); info.className = "cgf-foot-info";
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "cgf-primary";
+      const r = cgfRange(), k = cgf.sel.size;
+      if (cgf.step === 1) {
+        info.innerHTML = r ? "<b>" + cgDurText(r.endMs - r.startMs) + "</b>ينتهي " + cgFmtDate(r.endMs, r.durUnit === "hour") : "<b>تحقّق من التاريخ</b>النهاية قبل البداية";
+        btn.textContent = "التالي"; btn.disabled = !r; btn.onclick = () => { cgf.step = 2; cgfRender(); };
+      } else if (cgf.step === 2) {
+        info.innerHTML = k ? "<b>" + cgPl(k, "goal") + "</b>اضغط «التالي» لضبط كل هدف" : "<b>لم تختر أهدافاً</b>اختر مشروعاً واحداً على الأقل";
+        btn.textContent = "التالي"; btn.disabled = !k; btn.onclick = () => { cgf.step = 3; cgfRender(); };
+      } else {
+        const bad = [...cgf.sel.values()].some(s => s.mode === "part" && !(s.amount > 0));
+        info.innerHTML = "<b>" + (k ? cgPl(k, "goal") : "بلا أهداف") + " · " + (r ? cgDurText(r.endMs - r.startMs) : "—") + "</b>" + (cgf.editing ? "تُحفظ التعديلات فوراً" : "يبدأ العدّ التنازلي فوراً");
+        btn.textContent = cgf.editing ? "حفظ التعديلات" : "🏁 ابدأ التحدّي"; btn.disabled = !k || !r || bad; btn.onclick = cgfSave;
+      }
+      f.append(info, btn); cgfFoot.replaceChildren(f);
+    }
+    function cgfSave() {
+      const r = cgfRange(); if (!r) { cgf.step = 1; cgfRender(); return; }
       const items = [];
-      for (const pid in cgSel) {
-        const s = cgSel[pid]; if (!s.on) continue;
+      for (const [pid, s] of cgf.sel) {
         const plan = state.plans.find(p => p.id === pid); if (!plan) continue;
         const it = { planId: pid, mode: s.mode === "part" ? "part" : "whole" };
-        if (it.mode === "part") {
-          it.amount = s.amount || 0;
-          it.baseline = (s._oldMode === "part" && typeof s._baseline === "number") ? s._baseline : cgMetric(plan);
-        }
+        if (it.mode === "part") { it.amount = s.amount || 0; it.baseline = (s._oldMode === "part" && typeof s._baseline === "number") ? s._baseline : cgMetric(plan); }
         items.push(it);
       }
-      if (!items.length) { alert("اختر هدفاً واحداً على الأقل من الأرشيف."); return; }
-      const existing = state.challengeRun;
-      state.challengeRun = {
-        id: existing ? existing.id : uid(),
-        name: document.getElementById("cdName").value.trim(),
-        startMs: r.startMs, endMs: r.endMs,
-        durMode: cgMode, durN: r.durN || null, durUnit: r.durUnit || null,
-        items
-      };
-      save(); challengeDlg.close(); renderChallenge();
-    };
-    setInterval(() => { if (appMode === "challenge" && state.challengeRun) updateCgCountdown(); }, 1000);
+      if (!items.length) return;
+      const ex = state.challengeRun;
+      state.challengeRun = { id: cgf.editing && ex ? ex.id : uid(), name: cgf.name.trim(), startMs: r.startMs, endMs: r.endMs, durMode: r.durMode, durN: r.durN, durUnit: r.durUnit, items };
+      save(); closeCgFlow(); renderChallenge(); window.scrollTo(0, 0);
+    }
+    function cgfTryClose() { if ((cgf.sel.size || cgf.name.trim()) && !confirm("إغلاق دون حفظ؟")) return; closeCgFlow(); }
+    document.getElementById("cgfClose").onclick = cgfTryClose;
+    document.getElementById("cgfBack").onclick = () => { if (cgf.step > 1) { cgf.step--; cgfRender(); } };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !cgFlowEl.hidden) cgfTryClose(); });
+    // تحديث حيّ كل ثانية: العدّ التنازلي ومؤقّتات الساعات الجارية
+    function cgTick() {
+      if (appMode !== "challenge" || !state.challengeRun || !cgFlowEl.hidden) return;
+      const host = document.getElementById("cgCountHost"); if (!host) return;
+      const run = state.challengeRun;
+      if (host.dataset.ph !== cgPhase(run, Date.now())) { renderChallenge(); return; }
+      host.innerHTML = cgCountdownHTML(run);
+      document.querySelectorAll(".cx-goal[data-live='1']").forEach(cgUpdateGoalLive);
+    }
+    setInterval(cgTick, 1000);
 
     // ---------- عرض المؤقتات ----------
     function renderTimer() {
@@ -6251,6 +6576,7 @@
     function refreshChallengeViews() {
       renderChallenges();
       if (projTasksDlg && projTasksDlg.open) renderProjTasks();
+      if (appMode === "challenge") renderChallenge();
     }
     document.getElementById("ptAdd").onclick = ptAddTask;
     document.getElementById("ptUrgentBtn").onclick = () => setPtUrgentNew(!ptUrgentNew);
