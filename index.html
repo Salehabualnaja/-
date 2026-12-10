@@ -116,6 +116,11 @@
     .hdr-bell, .hdr-gear, .hdr-expand { position: absolute; top: 0; border: none; background: var(--panel-2); color: var(--accent-ink); width: 38px; height: 38px; border-radius: 12px; font-size: 17px; cursor: pointer; display: grid; place-items: center; box-shadow: var(--shadow); transition: transform .1s, background .15s; }
     .hdr-bell { inset-inline-start: 0; }
     .hdr-expand { inset-inline-start: 44px; font-size: 20px; font-weight: 900; }
+    .hdr-expand .hx-ic { line-height: 1; }
+    .hdr-expand:has(.hx-dots) .hx-ic { margin-top: -5px; }
+    .hdr-expand .hx-dots { position: absolute; bottom: 5px; left: 0; right: 0; display: flex; justify-content: center; gap: 3px; }
+    .hdr-expand .hx-dots i { width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--accent-ink) 25%, transparent); transition: background .2s; }
+    .hdr-expand .hx-dots i.on { background: var(--accent); }
     .hdr-gear { inset-inline-end: 0; }
     .hdr-bell:hover, .hdr-gear:hover, .hdr-expand:hover { background: var(--accent-soft); }
     .hdr-bell:active, .hdr-gear:active, .hdr-expand:active { transform: scale(.92); }
@@ -2710,40 +2715,50 @@
     }
 
     // ═══ زرّ فتح/طيّ كل الخانات (للصفحات ذات الأقسام القابلة للطيّ) ═══
+    // ═══ زرّ الفتح المتدرّج: كل ضغطة تفتح مستوى أعمق (المجالات ← البرامج ← المشاريع)، وبعد آخر مستوى يطوي الكل ═══
+    // inverted: مستوى مفتوح افتراضياً تُحفظ فيه المجموعات المطويّة بدل المفتوحة
+    function cxLevel(name, set, keys, inverted) {
+      return inverted
+        ? { name, keys, isOpen: k => !set.has(k), open: k => set.delete(k), close: k => set.add(k) }
+        : { name, keys, isOpen: k => set.has(k), open: k => set.add(k), close: k => set.delete(k) };
+    }
     function collapsibleCtx() {
-      if (appMode === "projects") {
-        const domKeys = DOMAINS.map(d => d.id).concat("__nodom__");
-        return { doms: expandedDomains, progs: expandedPrograms, domKeys, progKeys: state.programs.map(p => p.id), render: renderProjects };
-      }
-      if (appMode === "challenges") {
-        const domKeys = DOMAINS.map(d => d.id).concat("__nodom__");
-        const progKeys = state.programs.map(p => "prog:" + p.id).concat(domKeys.map(k => "__np__:" + k));
-        return { doms: chTreeDoms, progs: chTreeProgs, domKeys, progKeys, render: renderChallenges };
-      }
-      if (appMode === "setup") {
-        const domKeys = DOMAINS.map(d => d.id).concat("__nodom__");
-        return { doms: suDoms, progs: new Set(), domKeys, progKeys: [], render: renderSetup };
-      }
+      const domKeys = DOMAINS.map(d => d.id).concat("__nodom__");
+      if (appMode === "projects") return { render: renderProjects, levels: [
+        cxLevel("المجالات", expandedDomains, domKeys),
+        cxLevel("المشاريع", expandedPrograms, state.programs.map(p => p.id))] };
+      if (appMode === "challenges") return { render: renderChallenges, levels: [
+        cxLevel("المجالات", chTreeDoms, domKeys),
+        cxLevel("البرامج", chTreeProgs, state.programs.map(p => "prog:" + p.id).concat(domKeys.map(k => "__np__:" + k))),
+        cxLevel("المشاريع", chTreeProjsClosed, domKeys.map(k => "general:" + k).concat(state.programs.map(p => "pdirect:prog:" + p.id), state.plans.map(p => "proj:" + p.id)), true)] };
+      if (appMode === "setup") return { render: renderSetup, levels: [cxLevel("المجالات", suDoms, domKeys)] };
       return null;
     }
-    function isAllExpanded(c) { return c.domKeys.every(k => c.doms.has(k)) && c.progKeys.every(k => c.progs.has(k)); }
+    // عمق الفتح الحالي = عدد المستويات المفتوحة كاملةً بدءاً من الأعلى
+    function expandDepth(c) { let d = 0; for (const lv of c.levels) { if (lv.keys.every(k => lv.isOpen(k))) d++; else break; } return d; }
     function updateExpandBtn() {
       const btn = document.getElementById("expandAllBtn"); if (!btn) return;
       const c = collapsibleCtx();
       if (!c) { btn.hidden = true; return; }
       btn.hidden = false;
-      const open = isAllExpanded(c);
-      btn.textContent = open ? "⊟" : "⊞";
-      btn.title = open ? "طيّ كل الخانات" : "فتح كل الخانات";
+      const d = expandDepth(c), L = c.levels.length, full = d >= L;
+      btn.innerHTML = "<span class='hx-ic'>" + (full ? "⊟" : "⊞") + "</span>" +
+        (L > 1 ? "<span class='hx-dots'>" + c.levels.map((_, i) => "<i class='" + (i < d ? "on" : "") + "'></i>").join("") + "</span>" : "");
+      btn.title = full ? "طيّ الكل" : "فتح " + c.levels[d].name;
       btn.setAttribute("aria-label", btn.title);
     }
     function toggleExpandAll() {
       const c = collapsibleCtx(); if (!c) return;
-      if (isAllExpanded(c)) { c.doms.clear(); c.progs.clear(); }
-      else { c.domKeys.forEach(k => c.doms.add(k)); c.progKeys.forEach(k => c.progs.add(k)); }
+      const d = expandDepth(c);
+      if (d >= c.levels.length) c.levels.forEach(lv => lv.keys.forEach(k => lv.close(k)));
+      else for (let i = 0; i <= d; i++) c.levels[i].keys.forEach(k => c.levels[i].open(k));
       c.render();
       updateExpandBtn();
     }
+    // تحديث مؤشّر الزر عند فتح/طيّ أي قسم يدوياً
+    document.addEventListener("click", (e) => {
+      if (e.target.closest && e.target.closest(".dom-section-head, .prog-head, .chtree-domhead, .chtree-proghead, .chtree-projhead")) requestAnimationFrame(updateExpandBtn);
+    });
 
     // إعادة رسم ما هو ظاهر حالياً بعد أي تعديل
     function refreshViews() {
