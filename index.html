@@ -1643,6 +1643,22 @@
     .cgs-dur .cgs-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cgs-dur .cgf-stepr button { width: 42px; height: 42px; }
     .cgs-dur .cgf-stepr input { font-size: 24px; height: 44px; width: 84px; }
+    .cgs-durbox { display: flex; flex-direction: column; gap: 10px; }
+    .cgs-quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+    .cgs-quick::-webkit-scrollbar { display: none; }
+    .cgs-quick button { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .cgs-dhm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cgs-dcol { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--border); }
+    .cgs-dcol label { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+    .cgs-dcol input { width: 100%; height: 38px; padding: 0; border: none; background: transparent; text-align: center; color: var(--text); font-family: inherit; font-size: 26px; font-weight: 800;
+      font-variant-numeric: tabular-nums; outline: none; }
+    .cgs-pm { display: flex; gap: 6px; }
+    .cgs-pm button { width: 40px; height: 34px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 18px; font-weight: 700; display: grid; place-items: center; }
+    .cgs-pm button:active { transform: scale(.94); }
+    .cgs-total { text-align: center; font-size: 13px; font-weight: 800; color: var(--accent-ink); }
+    .cgs-total.bad { color: var(--danger); }
     .cgs-btns { display: flex; gap: 10px; }
     .cgs-btns .cgf-primary { flex: 1; min-width: 0; }
     .cgs-ghost { flex: none; height: 50px; padding: 0 20px; border-radius: 14px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text); cursor: pointer;
@@ -2888,7 +2904,10 @@
     function cgPhase(run, now) { return now < run.startMs ? "pending" : now >= run.endMs ? "ended" : "active"; }
     function cgTimePct(run, now) { const t = run.endMs - run.startMs; return t > 0 ? Math.max(0, Math.min(1, (now - run.startMs) / t)) : 1; }
     // جدول التتابع: بداية ونهاية كل عنصر حسب الترتيب والمدد
-    function cgSchedule(startMs, items) { let cur = startMs; return items.map(it => { const s = cur; cur = cgAddDuration(s, it.durN || 1, it.durUnit || "day"); return { s, e: cur }; }); }
+    // مدّة العنصر بالدقائق: durMin (أيام + ساعات + دقائق)، أو الصيغة القديمة durN + durUnit
+    const CG_UMIN = { hour: 60, day: 1440, week: 10080, month: 43200 };
+    function cgItemMin(it) { return it.durMin > 0 ? it.durMin : Math.max(1, (it.durN || 1) * (CG_UMIN[it.durUnit || "day"] || 1440)); }
+    function cgSchedule(startMs, items) { let cur = startMs; return items.map(it => { const s = cur; cur = s + cgItemMin(it) * 6e4; return { s, e: cur }; }); }
     function cgCurSeg(run, now) { const sc = cgSchedule(run.startMs, run.items); for (let i = 0; i < sc.length; i++) if (now >= sc[i].s && now < sc[i].e) return i; return -1; }
     // إزالة الأهداف التي حُذف مشروعها من الأرشيف وإعادة حساب النهاية
     function cgPrune(run) {
@@ -2906,10 +2925,9 @@
       if (n === 1) return W[0]; if (n === 2) return W[1]; return toArDigits(n) + " " + (n >= 3 && n <= 10 ? W[2] : W[3]);
     }
     function cgDurText(ms) {
-      const mins = Math.max(1, Math.round(ms / 6e4)), d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60);
-      if (d >= 1) return cgPl(d, "day") + (h && d < 7 ? " و" + cgPl(h, "hour") : "");
-      if (h >= 1) return cgPl(h, "hour") + (mins % 60 && h < 3 ? " و" + cgPl(mins % 60, "min") : "");
-      return cgPl(mins, "min");
+      const mins = Math.max(1, Math.round(ms / 6e4)), d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = mins % 60, parts = [];
+      if (d) parts.push(cgPl(d, "day")); if (h) parts.push(cgPl(h, "hour")); if (m && d < 7) parts.push(cgPl(m, "min"));
+      return parts.join(" و") || cgPl(mins, "min");
     }
     function cgFmtTime(ms) { const d = new Date(ms); let h = d.getHours(); const ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; return toArDigits(h + ":" + String(d.getMinutes()).padStart(2, "0")) + " " + ap; }
     function cgFmtDay(ms) { const d = new Date(ms); return toArDigits(d.getDate()) + " " + AR_MONTHS[d.getMonth()]; }
@@ -2926,7 +2944,7 @@
     }
     function cgRangeText(s, e, fine) { return fine ? cgFmtDay(s) + " · " + cgFmtTime(s) + " ← " + cgFmtDay(e) + " · " + cgFmtTime(e) : cgFmtDate(s) + " ← " + cgFmtDate(e); }
     // هل نعرض الساعة مع التاريخ؟ (تحدٍّ قصير أو فيه مدد بالساعات)
-    function cgFine(startMs, endMs, unit, items) { return (endMs - startMs) < 3 * 864e5 || unit === "hour" || (items || []).some(it => it.durUnit === "hour"); }
+    function cgFine(startMs, endMs, unit, items) { return (endMs - startMs) < 3 * 864e5 || unit === "hour" || (items || []).some(it => cgItemMin(it) % 1440 !== 0); }
     function cgFineRun(run) { return cgFine(run.startMs, run.endMs, run.kind === "seq" ? null : run.durUnit, run.kind === "seq" ? run.items : null); }
     function cgOpenMs(p) { const now = Date.now(); return (p.sessions || []).filter(s => !s.manual && s.end == null).reduce((a, s) => a + (now - s.start), 0); }
     function cgSubOf(it, o) {
@@ -3157,9 +3175,9 @@
 
     // ══ مسار إنشاء/تعديل التحدّي (شاشة كاملة) ══
     // «بالزمن»: التفاصيل ← الأهداف ← المراجعة.  «بالبرنامج أو المشروع»: التفاصيل والمشاريع ← المراجعة.
-    // cgf.sel: خريطة مرتّبة (المفتاح p:<planId> أو g:<progId>) ← { planId|progId, mode, amount, durN, durUnit }
+    // cgf.sel: خريطة مرتّبة (المفتاح p:<planId> أو g:<progId>) ← { planId|progId, mode, amount, durMin }
     const cgf = { step: 1, editing: false, name: "", kind: "time", n: 7, unit: "day", startMode: "now", keepStart: null, sDate: "", sTime: "08:00", sel: new Map(), search: "", tf: "all", open: new Set(), lastStep: 0 };
-    const cgs = { mode: "add", dom: null, pick: null, n: 1, unit: "day", editKey: null, flash: "" }; // ورقة إضافة مشروع/برنامج بمدّته
+    const cgs = { mode: "add", dom: null, pick: null, d: 0, h: 1, m: 0, editKey: null, flash: "" }; // ورقة إضافة مشروع/برنامج بمدّته
     const cgFlowEl = document.getElementById("cgFlow"), cgSheetEl = document.getElementById("cgfSheet");
     const cgfBody = document.getElementById("cgfBody"), cgfFoot = document.getElementById("cgfFoot");
     function cgfStepIds() { return cgf.kind === "seq" ? ["details", "review"] : ["details", "pick", "review"]; }
@@ -3177,7 +3195,7 @@
         else { cgf.n = Math.max(1, Math.round((run.endMs - run.startMs) / 864e5)); cgf.unit = "day"; } // تحدٍّ قديم محدَّد بتاريخَين
         for (const it of run.items) {
           const o = cgObj(it); if (!o) continue;
-          const v = { mode: it.mode || "whole", amount: it.amount || 0, durN: it.durN || 1, durUnit: it.durUnit || "day", _baseline: it.baseline, _oldMode: it.mode };
+          const v = { mode: it.mode || "whole", amount: it.amount || 0, durMin: cgItemMin(it), _baseline: it.baseline, _oldMode: it.mode };
           if (it.progId) v.progId = it.progId; else { v.planId = it.planId; cgf.open.add(cgDomKey(o)); }
           cgf.sel.set(cgKey(it), v);
         }
@@ -3323,7 +3341,7 @@
         const r2 = document.createElement("div"); r2.className = "cgf-srow-2";
         const win = document.createElement("span"); win.className = "cgf-win";
         win.innerHTML = "<b class='cx-num'>" + toArDigits(i + 1) + "</b>" + (sc ? cgWin(sc[i].s, sc[i].e, fine) : "—");
-        const dur = document.createElement("button"); dur.type = "button"; dur.className = "cgf-durchip"; dur.textContent = "⏱️ " + cgPl(v.durN || 1, v.durUnit || "day") + " ✎";
+        const dur = document.createElement("button"); dur.type = "button"; dur.className = "cgf-durchip"; dur.textContent = "⏱️ " + cgDurText(cgItemMin(v) * 6e4) + " ✎";
         dur.setAttribute("aria-label", "تعديل المدّة"); dur.onclick = () => cgsOpen(key);
         r2.append(win, dur);
         row.append(r1, r2); list.append(row);
@@ -3342,13 +3360,37 @@
         .filter(d => state.programs.some(pr => cgProgDomKey(pr) === d.id) || state.plans.some(p => cgDomKey(p) === d.id));
     }
     function cgsOpen(editKey) {
-      const last = { n: cgs.n, unit: cgs.unit };
       Object.assign(cgs, { mode: editKey ? "edit" : "add", editKey: editKey || null, pick: null, flash: "" });
-      if (editKey) { const v = cgf.sel.get(editKey); cgs.n = v.durN || 1; cgs.unit = v.durUnit || "day"; }
-      else { cgs.n = last.n || 1; cgs.unit = last.unit || "day"; const ds = cgsDomains(); if (!ds.some(d => d.id === cgs.dom)) cgs.dom = ds.length ? ds[0].id : null; }
+      if (editKey) cgsSetMin(cgItemMin(cgf.sel.get(editKey)));
+      else { if (!cgsMin()) cgsSetMin(60); const ds = cgsDomains(); if (!ds.some(d => d.id === cgs.dom)) cgs.dom = ds.length ? ds[0].id : null; }
       cgSheetEl.hidden = false; cgsRender();
     }
     function cgsClose() { cgSheetEl.hidden = true; }
+    function cgsMin() { return (cgs.d || 0) * 1440 + (cgs.h || 0) * 60 + (cgs.m || 0); }
+    function cgsSetMin(t) { t = Math.max(0, Math.round(t)); cgs.d = Math.floor(t / 1440); cgs.h = Math.floor(t % 1440 / 60); cgs.m = t % 60; }
+    // مدّة مركّبة: أيام + ساعات + دقائق (مع ترحيل تلقائي: 60 دقيقة = ساعة، 24 ساعة = يوم) ومدد سريعة
+    function cgsDurControls(onChange) {
+      const box = document.createElement("div"); box.className = "cgs-durbox";
+      const quick = document.createElement("div"); quick.className = "cgs-quick";
+      const grid = document.createElement("div"); grid.className = "cgs-dhm";
+      const inputs = {};
+      const sync = () => { for (const k in inputs) inputs[k].value = toArDigits(cgs[k] || 0); onChange(); };
+      [[15, "15 دقيقة"], [30, "30 دقيقة"], [60, "ساعة"], [120, "ساعتان"], [1440, "يوم"]].forEach(([mn, t]) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { cgsSetMin(mn); sync(); }; quick.append(b);
+      });
+      [["d", "أيام", 1440], ["h", "ساعات", 60], ["m", "دقائق", 5]].forEach(([k, lbl, stepMin]) => {
+        const col = document.createElement("div"); col.className = "cgs-dcol";
+        const l = document.createElement("label"); l.textContent = lbl; l.htmlFor = "cgsDur_" + k;
+        const inp = document.createElement("input"); inp.id = "cgsDur_" + k; inp.type = "text"; inp.inputMode = "numeric"; inp.value = toArDigits(cgs[k] || 0);
+        inp.onfocus = () => inp.select();
+        inp.onchange = () => { cgs[k] = Math.max(0, parseInt(String(inp.value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10) || 0); cgsSetMin(cgsMin()); sync(); };
+        const pm = document.createElement("div"); pm.className = "cgs-pm";
+        const mk = (txt, dir, al) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", al + " " + lbl); b.onclick = () => { cgsSetMin(cgsMin() + dir * stepMin); sync(); }; return b; };
+        pm.append(mk("−", -1, "إنقاص"), mk("+", 1, "زيادة"));
+        inputs[k] = inp; col.append(l, inp, pm); grid.append(col);
+      });
+      box.append(quick, grid); return box;
+    }
     function cgsRender() {
       const panel = document.getElementById("cgsPanel");
       const keepScroll = (panel.querySelector(".cgs-body") || {}).scrollTop || 0;
@@ -3393,19 +3435,21 @@
       const dur = document.createElement("div"); dur.className = "cgs-dur";
       const l3 = document.createElement("div"); l3.className = "cgs-lbl";
       l3.textContent = edit ? "المدّة المخصّصة لهذا المشروع" : "3 · حدِّد مدّته" + (cgs.pick ? " — " + cgs.pick.name : "");
-      dur.append(l3, cgfUnitSeg(cgs.unit, k => { cgs.unit = k; cgsRender(); }), cgfStepper(cgs.n, 1, 1, v => { cgs.n = Math.round(v); }, null));
       const btns = document.createElement("div"); btns.className = "cgs-btns";
       const ok = document.createElement("button"); ok.type = "button"; ok.className = "cgf-primary";
+      const tot = document.createElement("div"); tot.className = "cgs-total";
+      const refresh = () => { const t = cgsMin(); tot.textContent = t ? "المدّة: " + cgDurText(t * 6e4) : "حدِّد مدّة أكبر من صفر"; tot.classList.toggle("bad", !t); ok.disabled = !t || (!edit && !cgs.pick); };
+      dur.append(l3, cgsDurControls(() => { if (cgs.flash) { cgs.flash = ""; ok.textContent = "إضافة إلى التحدّي"; } refresh(); }), tot);
       if (edit) {
         ok.textContent = "حفظ المدّة";
-        ok.onclick = () => { if (ev) { ev.durN = Math.max(1, cgs.n || 1); ev.durUnit = cgs.unit; } cgsClose(); cgfRender(); };
+        ok.onclick = () => { if (ev && cgsMin()) { ev.durMin = cgsMin(); delete ev.durN; delete ev.durUnit; } cgsClose(); cgfRender(); };
         btns.append(ok);
       } else {
         const doneB = document.createElement("button"); doneB.type = "button"; doneB.className = "cgs-ghost"; doneB.textContent = "تمّ"; doneB.onclick = cgsClose;
-        ok.textContent = cgs.flash || "إضافة إلى التحدّي"; ok.disabled = !cgs.pick;
+        ok.textContent = cgs.flash || "إضافة إلى التحدّي";
         ok.onclick = () => {
-          const pk = cgs.pick; if (!pk) return;
-          const v = Object.assign({ mode: "whole", amount: 0, durN: Math.max(1, cgs.n || 1), durUnit: cgs.unit }, pk.val);
+          const pk = cgs.pick; if (!pk || !cgsMin()) return;
+          const v = Object.assign({ mode: "whole", amount: 0, durMin: cgsMin() }, pk.val);
           if (v.planId) { const p = state.plans.find(z => z.id === v.planId); if (p) v.amount = cgDefaultAmount(p); }
           cgf.sel.set(pk.key, v);
           cgs.pick = null; cgs.flash = "✓ أُضيف — اختر التالي";
@@ -3413,6 +3457,7 @@
         };
         btns.append(doneB, ok);
       }
+      refresh();
       foot.append(dur, btns); panel.append(foot);
     }
     // ── الخطوة «الأهداف» (وضع «بالزمن»): بحث + تصفية + مجالات قابلة للطيّ ──
@@ -3473,7 +3518,7 @@
             row.setAttribute("role", "checkbox"); row.setAttribute("aria-checked", on ? "true" : "false"); row.tabIndex = 0;
             row.innerHTML = "<div class='cx-ic'>" + CG_T[t].ic + "</div><div class='cgf-row-t'><div class='cgf-row-nm'>" + escapeHtml(p.name) +
               "</div><div class='cgf-row-sub'>" + escapeHtml(cgfPlanSub(p)) + "</div></div><div class='cgf-check'>" + (on ? "✓" : "") + "</div>";
-            row.onclick = () => { if (cgf.sel.has(key)) cgf.sel.delete(key); else cgf.sel.set(key, { planId: p.id, mode: "whole", amount: cgDefaultAmount(p), durN: 1, durUnit: "day" }); cgfRenderList(); cgfRenderFoot(); };
+            row.onclick = () => { if (cgf.sel.has(key)) cgf.sel.delete(key); else cgf.sel.set(key, { planId: p.id, mode: "whole", amount: cgDefaultAmount(p), durMin: 1440 }); cgfRenderList(); cgfRenderFoot(); };
             row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.onclick(); } };
             body.append(row);
           }
@@ -3571,7 +3616,7 @@
         const o = cgObj(s); if (!o) continue;
         const it = s.progId ? { progId: s.progId, mode: "whole" } : { planId: s.planId, mode: s.mode === "part" ? "part" : "whole" };
         if (it.mode === "part") { it.amount = s.amount || 0; it.baseline = (s._oldMode === "part" && typeof s._baseline === "number") ? s._baseline : cgMetric(o); }
-        if (seq) { it.durN = Math.max(1, s.durN || 1); it.durUnit = s.durUnit || "day"; }
+        if (seq) it.durMin = cgItemMin(s);
         items.push(it);
       }
       if (!items.length) return;
