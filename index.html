@@ -1590,6 +1590,13 @@
     .cx-seg-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; margin-top: 12px; }
     .cx-seg-bar i { display: block; height: 100%; border-radius: 99px; background: #FBBF24; transition: width .6s linear; }
     .cx-seg-next { font-size: 11.5px; font-weight: 600; color: rgba(255,247,236,.62); margin-top: 8px; }
+    .cx-work { width: 100%; height: 50px; margin-top: 14px; border: none; border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit; font-size: 15px; font-weight: 800; color: #06281A; background: #34D399; box-shadow: 0 8px 20px rgba(52,211,153,.25); transition: transform .12s; }
+    .cx-work:active { transform: scale(.98); }
+    .cx-work.running { background: rgba(255,255,255,.10); color: #FFF7EC; border: 1px solid rgba(255,255,255,.24); box-shadow: none; }
+    .cx-winline { margin-top: 12px; text-align: center; font-size: 12px; font-weight: 700; color: rgba(255,247,236,.7); }
+    .cx-winline.warn { color: #FECACA; }
+    .cgf-sum.bad > div { padding: 12px; }
     .cx-seqlist { display: flex; flex-direction: column; gap: 10px; }
     .cx-sec-hint { font-size: 12px; font-weight: 500; color: var(--muted); padding: 0 4px; margin-top: -4px; line-height: 1.7; }
     .cx-when { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -1653,8 +1660,9 @@
     .cgs-dcol label { font-size: 11.5px; font-weight: 800; color: var(--muted); }
     .cgs-dcol input { width: 100%; height: 38px; padding: 0; border: none; background: transparent; text-align: center; color: var(--text); font-family: inherit; font-size: 26px; font-weight: 800;
       font-variant-numeric: tabular-nums; outline: none; }
-    .cgs-pm { display: flex; gap: 6px; }
-    .cgs-pm button { width: 40px; height: 34px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text); cursor: pointer;
+    .cgs-dcol { min-width: 0; }
+    .cgs-pm { display: flex; gap: 6px; width: 100%; justify-content: center; }
+    .cgs-pm button { flex: 1 1 0; min-width: 0; max-width: 44px; height: 34px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text); cursor: pointer;
       font-family: inherit; font-size: 18px; font-weight: 700; display: grid; place-items: center; }
     .cgs-pm button:active { transform: scale(.94); }
     .cgs-total { text-align: center; font-size: 13px; font-weight: 800; color: var(--accent-ink); }
@@ -2909,12 +2917,32 @@
     function cgItemMin(it) { return it.durMin > 0 ? it.durMin : Math.max(1, (it.durN || 1) * (CG_UMIN[it.durUnit || "day"] || 1440)); }
     function cgSchedule(startMs, items) { let cur = startMs; return items.map(it => { const s = cur; cur = s + cgItemMin(it) * 6e4; return { s, e: cur }; }); }
     function cgCurSeg(run, now) { const sc = cgSchedule(run.startMs, run.items); for (let i = 0; i < sc.length; i++) if (now >= sc[i].s && now < sc[i].e) return i; return -1; }
+    // ── نطاق الإنجاز (winMin): المدّة تصير «وقت عمل» يُستهلك بمؤقّت يُشغَّل ويُوقَف، والنطاق موعد نهائي أوسع منه ──
+    function cgHasWin(run) { return run.winMin > 0; }
+    function cgWorkTotal(run) { return run.kind === "seq" ? run.items.reduce((a, it) => a + cgItemMin(it), 0) * 6e4 : (run.workMs || 0); }
+    function cgWorked(run, now) { const w = run.work || {}; return Math.max(0, Math.min(cgWorkTotal(run), (w.acc || 0) + (w.since ? Math.min(now, run.endMs) - w.since : 0))); }
+    function cgWorkRunning(run) { return !!(run.work && run.work.since); }
+    function cgOffsets(items) { let cur = 0; return items.map(it => { const a = cur; cur = a + cgItemMin(it) * 6e4; return { s: a, e: cur }; }); }
+    // العنصر الجاري: بالساعة الفعلية، أو بوقت العمل المستهلك عند وجود نطاق
+    function cgSegIndex(run, now) {
+      if (!cgHasWin(run)) return cgCurSeg(run, now);
+      const W = cgWorked(run, now), sc = cgOffsets(run.items); for (let i = 0; i < sc.length; i++) if (W >= sc[i].s && W < sc[i].e) return i; return -1;
+    }
+    function cgStopWork(run, now) { const w = run.work; if (!w || !w.since) return; w.acc = cgWorked(run, now); w.since = null; }
+    function cgToggleWork() {
+      const run = state.challengeRun; if (!run || !cgHasWin(run)) return;
+      const now = Date.now(); if (!run.work) run.work = { acc: 0, since: null };
+      if (run.work.since) cgStopWork(run, now);
+      else { if (cgPhase(run, now) !== "active" || cgWorked(run, now) >= cgWorkTotal(run)) return; run.work.since = now; }
+      save(); renderChallenge();
+    }
+    function cgUsedText(used, dur) { return used >= dur ? "استُهلك وقته كاملاً" : used >= 6e4 ? "استُهلك منه " + cgDurText(used) : used > 0 ? "بدأ للتوّ" : "لم يبدأ وقته"; }
     // إزالة الأهداف التي حُذف مشروعها من الأرشيف وإعادة حساب النهاية
     function cgPrune(run) {
       const keep = run.items.filter(cgObj);
       if (keep.length === run.items.length) return;
       run.items = keep;
-      if (run.kind === "seq") { const sc = cgSchedule(run.startMs, keep); run.endMs = sc.length ? sc[sc.length - 1].e : run.startMs; }
+      if (run.kind === "seq" && !cgHasWin(run)) { const sc = cgSchedule(run.startMs, keep); run.endMs = sc.length ? sc[sc.length - 1].e : run.startMs; }
       save();
     }
     // صيغ العدد العربية: واحد/مثنّى/جمع (3–10)/تمييز (11+)
@@ -2940,7 +2968,10 @@
       return dm(s) + " · " + cgFmtTime(s) + " ← " + (same ? "" : dm(e) + " · ") + cgFmtTime(e);
     }
     function cgWhenHTML(seg) {
-      return "<span class='cx-when-t'><b class='cx-num'>" + toArDigits(seg.n) + "</b><span class='cx-when-x'><span>" + cgWin(seg.s, seg.e, seg.fine) + "</span><small>المدّة: " + cgDurText(seg.e - seg.s) + "</small></span></span>";
+      const num = "<b class='cx-num'>" + toArDigits(seg.n) + "</b>";
+      if (seg.work) return "<span class='cx-when-t'>" + num + "<span class='cx-when-x'><span>وقت العمل: " + cgDurText(seg.e - seg.s) + "</span>" +
+        (seg.used != null ? "<small>" + cgUsedText(seg.used, seg.e - seg.s) + "</small>" : "") + "</span></span>";
+      return "<span class='cx-when-t'>" + num + "<span class='cx-when-x'><span>" + cgWin(seg.s, seg.e, seg.fine) + "</span><small>المدّة: " + cgDurText(seg.e - seg.s) + "</small></span></span>";
     }
     function cgRangeText(s, e, fine) { return fine ? cgFmtDay(s) + " · " + cgFmtTime(s) + " ← " + cgFmtDay(e) + " · " + cgFmtTime(e) : cgFmtDate(s) + " ← " + cgFmtDate(e); }
     // هل نعرض الساعة مع التاريخ؟ (تحدٍّ قصير أو فيه مدد بالساعات)
@@ -2979,35 +3010,59 @@
     }
     // المؤقّت الجزئي: المشروع الجاري الآن في التتابع وما تبقّى من وقته
     function cgSegHTML(run, now, ph) {
-      const sc = cgSchedule(run.startMs, run.items), n = run.items.length;
+      const win = cgHasWin(run), n = run.items.length, sc = win ? cgOffsets(run.items) : cgSchedule(run.startMs, run.items);
       if (ph === "pending") {
         const o = cgObj(run.items[0]); if (!o) return "";
         return "<div class='cx-seg'><div class='cx-seg-k'>أول مشروع في التحدّي</div><div class='cx-seg-nm solo'>" + escapeHtml(o.name) + "</div><div class='cx-seg-next'>مدّته " + cgDurText(sc[0].e - sc[0].s) + "</div></div>";
       }
-      const i = cgCurSeg(run, now); if (i < 0) return "";
+      const i = cgSegIndex(run, now); if (i < 0) return "";
       const o = cgObj(run.items[i]); if (!o) return "";
-      const seg = sc[i], pct = Math.round(Math.max(0, Math.min(1, (now - seg.s) / (seg.e - seg.s))) * 100);
+      const pos = win ? cgWorked(run, now) : now, seg = sc[i], pct = Math.round(Math.max(0, Math.min(1, (pos - seg.s) / (seg.e - seg.s))) * 100);
       const nx = i + 1 < n ? cgObj(run.items[i + 1]) : null;
-      return "<div class='cx-seg'><div class='cx-seg-k'>المشروع الحالي · " + toArDigits(i + 1) + " من " + toArDigits(n) + "</div><div class='cx-seg-nm'>" + escapeHtml(o.name) + "</div>" +
-        cgCells(seg.e - now, true) + "<div class='cx-seg-bar'><i style='width:" + pct + "%'></i></div>" +
+      return "<div class='cx-seg'><div class='cx-seg-k'>المشروع الحالي · " + toArDigits(i + 1) + " من " + toArDigits(n) + (win ? " · المتبقّي من وقته" : "") + "</div><div class='cx-seg-nm'>" + escapeHtml(o.name) + "</div>" +
+        cgCells(seg.e - pos, true) + "<div class='cx-seg-bar'><i style='width:" + pct + "%'></i></div>" +
         "<div class='cx-seg-next'>" + (nx ? "التالي: " + escapeHtml(nx.name) : "هذا آخر مشروع في التحدّي") + "</div></div>";
     }
-    function cgCountdownHTML(run) {
-      const now = Date.now(), ph = cgPhase(run, now), seq = run.kind === "seq";
-      if (ph === "ended") return "<div class='cx-ended'>⏱️ انتهى وقت التحدّي</div>";
-      return "<div class='cx-count-cap'>" + (ph === "pending" ? "يبدأ التحدّي بعد" : seq ? "المؤقّت الكلّي — المتبقّي للتحدّي كاملاً" : "الوقت المتبقّي") + "</div>" +
-        cgCells((ph === "pending" ? run.startMs : run.endMs) - now, false) + (seq && run.items.length ? cgSegHTML(run, now, ph) : "");
+    // أعلى منطقة العدّ: المؤقّت الكلّي (وقت العمل المتبقّي عند وجود نطاق)
+    function cgCountTopHTML(run) {
+      const now = Date.now(), ph = cgPhase(run, now), seq = run.kind === "seq", win = cgHasWin(run);
+      if (ph === "ended") return "<div class='cx-ended'>⏱️ " + (win ? "انتهى نطاق التحدّي" : "انتهى وقت التحدّي") + "</div>";
+      if (ph === "pending") return "<div class='cx-count-cap'>يبدأ التحدّي بعد</div>" + cgCells(run.startMs - now, false);
+      if (win) {
+        const left = cgWorkTotal(run) - cgWorked(run, now);
+        if (left <= 0) return "<div class='cx-ended'>✅ استُهلك وقت العمل كاملاً</div>";
+        return "<div class='cx-count-cap'>" + (seq ? "المؤقّت الكلّي — وقت العمل المتبقّي" : "وقت العمل المتبقّي") + "</div>" + cgCells(left, false);
+      }
+      return "<div class='cx-count-cap'>" + (seq ? "المؤقّت الكلّي — المتبقّي للتحدّي كاملاً" : "الوقت المتبقّي") + "</div>" + cgCells(run.endMs - now, false);
     }
-    // الوتيرة: مقارنة نسبة الإنجاز بنسبة الوقت المنقضي
+    // أسفل منطقة العدّ: المؤقّت الجزئي للمشروع الجاري + المتبقّي من النطاق
+    function cgCountBottomHTML(run) {
+      const now = Date.now(), ph = cgPhase(run, now); if (ph === "ended") return "";
+      let h = run.kind === "seq" && run.items.length ? cgSegHTML(run, now, ph) : "";
+      if (cgHasWin(run) && ph === "active") {
+        const leftW = cgWorkTotal(run) - cgWorked(run, now), leftWin = run.endMs - now, tight = leftW > leftWin;
+        h += "<div class='cx-winline" + (tight ? " warn" : "") + "'>⏳ ينتهي النطاق بعد " + cgDurText(leftWin) + (tight ? " — أقل من وقت العمل المتبقّي" : "") + "</div>";
+      }
+      return h;
+    }
+    // الوتيرة: مقارنة نسبة الإنجاز بنسبة الوقت المنقضي (أو بوقت العمل المستهلك عند وجود نطاق)
     function cgPace(run, now) {
-      const ph = cgPhase(run, now), ach = cgOverall(run), pc = Math.round(ach * 100);
+      const ph = cgPhase(run, now), ach = cgOverall(run), pc = Math.round(ach * 100), win = cgHasWin(run);
       if (ph === "pending") return { c: "idle", ic: "🕓", t: "يبدأ " + cgFmtDate(run.startMs, true) + " — استعدّ" };
       if (ach >= 1) return { c: "ahead", ic: "🏆", t: ph === "ended" ? "أحسنت! أنجزت كل أهداف التحدّي" : "أنجزت كل الأهداف قبل الموعد!" };
       if (ph === "ended") return { c: "behind", ic: "🏁", t: "انتهى التحدّي بإنجاز " + toArDigits(pc) + "٪ من الأهداف" };
-      const diff = Math.round((ach - cgTimePct(run, now)) * 100);
-      if (diff >= 5) return { c: "ahead", ic: "🚀", t: "متقدّم على الوقت بـ " + toArDigits(diff) + "٪ — استمرّ" };
+      let ref = cgTimePct(run, now), what = "الوقت";
+      if (win) {
+        const tot = cgWorkTotal(run), W = cgWorked(run, now), left = tot - W;
+        if (left <= 0) return { c: "behind", ic: "⏱️", t: "استُهلك وقت العمل بإنجاز " + toArDigits(pc) + "٪ من الأهداف" };
+        if (left > run.endMs - now) return { c: "behind", ic: "⚠️", t: "المتبقّي من النطاق أقل من وقت العمل المتبقّي — ابدأ الآن" };
+        if (!W) return { c: "idle", ic: "▶", t: "شغِّل مؤقّت العمل عندما تبدأ، وأوقفه عندما تتوقّف" };
+        ref = tot ? W / tot : 1; what = "وقت العمل";
+      }
+      const diff = Math.round((ach - ref) * 100);
+      if (diff >= 5) return { c: "ahead", ic: "🚀", t: "متقدّم على " + what + " بـ " + toArDigits(diff) + "٪ — استمرّ" };
       if (diff >= -5) return { c: "ontrack", ic: "✓", t: "على المسار — حافظ على الوتيرة" };
-      return { c: "behind", ic: "⚠️", t: "متأخّر عن الوقت بـ " + toArDigits(-diff) + "٪ — ركّز على المتبقّي" };
+      return { c: "behind", ic: "⚠️", t: "متأخّر عن " + what + " بـ " + toArDigits(-diff) + "٪ — ركّز على المتبقّي" };
     }
     // فتح برنامج في الأرشيف (لأهداف البرامج)
     function cgOpenProgram(pr) {
@@ -3024,29 +3079,40 @@
       const run = state.challengeRun;
       if (!run) { wrap.append(cgEmptyView()); return; }
       cgPrune(run);
-      const seq = run.kind === "seq", items = run.items;
+      const seq = run.kind === "seq", items = run.items, win = cgHasWin(run);
       const now = Date.now(), ph = cgPhase(run, now), ach = cgOverall(run);
+      // أوقف مؤقّت العمل إن انتهى النطاق أو استُهلك الوقت والتطبيق مغلق
+      if (win && cgWorkRunning(run) && (ph !== "active" || cgWorked(run, now) >= cgWorkTotal(run))) { cgStopWork(run, now); save(); }
+      const workTot = win ? cgWorkTotal(run) : 0, W = win ? cgWorked(run, now) : 0, workLeft = workTot - W, running = win && cgWorkRunning(run);
       const doneN = items.filter(it => cgItemProgress(it) >= 1).length;
       const tp = ph === "pending" ? 0 : cgTimePct(run, now);
       const rp = cgCountParts(ph === "pending" ? run.startMs - now : run.endMs - now);
       const big = ph === "ended" ? { v: 0, u: "انتهى" } : rp.d >= 1 ? { v: rp.d, u: "يوم" } : rp.h >= 1 ? { v: rp.h, u: "ساعة" } : { v: rp.m, u: "دقيقة" };
       const fine = cgFineRun(run);
-      const status = ph === "active" ? ["live", "نشط الآن"] : ph === "pending" ? ["soon", "مجدول"] : ["over", "منتهٍ"];
+      const status = ph === "pending" ? ["soon", "مجدول"] : ph === "ended" ? ["over", "منتهٍ"] : !win ? ["live", "نشط الآن"] : workLeft <= 0 ? ["over", "انتهى وقت العمل"] : running ? ["live", "يعمل الآن"] : ["soon", "متوقّف"];
       const pace = cgPace(run, now);
       const hero = document.createElement("div"); hero.className = "cx-hero";
       hero.innerHTML =
         "<div class='cx-hero-top'><div class='cx-kicker'>🏁 التحدّي" + (seq ? " · بالمشاريع" : "") + "</div><span class='cx-status " + status[0] + "'><i></i>" + status[1] + "</span></div>" +
         "<div class='cx-name'>" + escapeHtml(run.name || "تحدّي بلا اسم") + "</div>" +
         "<div class='cx-dates'>📅 " + cgRangeText(run.startMs, run.endMs, fine) + "</div>" +
-        "<div class='cx-dates'>⏳ المدّة: " + cgDurText(run.endMs - run.startMs) + "</div>" +
+        "<div class='cx-dates'>" + (win ? "⏱️ وقت العمل: " + cgDurText(workTot) + " · النطاق: " + cgDurText(run.endMs - run.startMs) : "⏳ المدّة: " + cgDurText(run.endMs - run.startMs)) + "</div>" +
         "<div class='cx-rings'>" +
           "<div class='cx-ring'><div class='cx-ring-c'>" + cgRingSVG(tp, "#F59E0B") + "<div class='cx-ring-v'><b>" + toArDigits(big.v) + "</b><small>" + big.u + "</small></div></div>" +
-            "<div class='cx-ring-l'>" + (ph === "pending" ? "حتى البداية" : "الوقت المتبقّي") + "</div><div class='cx-ring-s'>مضى " + toArDigits(Math.round(tp * 100)) + "٪ من المدّة</div></div>" +
+            "<div class='cx-ring-l'>" + (ph === "pending" ? "حتى البداية" : win ? "المتبقّي من النطاق" : "الوقت المتبقّي") + "</div><div class='cx-ring-s'>مضى " + toArDigits(Math.round(tp * 100)) + "٪ من " + (win ? "النطاق" : "المدّة") + "</div></div>" +
           "<div class='cx-ring'><div class='cx-ring-c'>" + cgRingSVG(ach, "#34D399") + "<div class='cx-ring-v'><b>" + toArDigits(Math.round(ach * 100)) + "<em>٪</em></b><small>مُنجَز</small></div></div>" +
-            "<div class='cx-ring-l'>الإنجاز</div><div class='cx-ring-s'>" + toArDigits(doneN) + " من " + cgPl(items.length, "goal") + " مكتملة</div></div>" +
+            "<div class='cx-ring-l'>الإنجاز</div><div class='cx-ring-s'>اكتمل " + toArDigits(doneN) + " من " + toArDigits(items.length) + "</div></div>" +
         "</div>" +
         "<div class='cx-pace " + pace.c + "'><span class='cx-pace-ic'>" + pace.ic + "</span><span>" + pace.t + "</span></div>" +
-        "<div id='cgCountHost' class='cx-countwrap' data-ph='" + ph + "' data-seg='" + (seq ? cgCurSeg(run, now) : -1) + "'>" + cgCountdownHTML(run) + "</div>";
+        "<div id='cgCountHost' class='cx-countwrap' data-ph='" + ph + "' data-seg='" + (seq ? cgSegIndex(run, now) : -1) + "'>" + cgCountTopHTML(run) + "</div>";
+      // زر مؤقّت العمل (خارج المنطقة التي تتحدّث كل ثانية حتى لا تضيع الضغطة)
+      if (win && ph === "active" && workLeft > 0) {
+        const wb = document.createElement("button"); wb.type = "button"; wb.className = "cx-work" + (running ? " running" : "");
+        wb.textContent = running ? "⏸ إيقاف مؤقّت" : W > 0 ? "▶ متابعة العمل" : "▶ ابدأ العمل";
+        wb.onclick = cgToggleWork;
+        hero.append(wb);
+      }
+      const h2 = document.createElement("div"); h2.id = "cgCountHost2"; h2.innerHTML = cgCountBottomHTML(run); hero.append(h2);
       wrap.append(hero);
 
       // الزر البارز المرتفع في منتصف الصفحة
@@ -3058,22 +3124,24 @@
 
       if (seq) {
         // جدول التتابع: المشاريع بترتيبها وتوقيت كلٍّ منها، ويُعاد ترتيبها بالضغط المطوّل والسحب
-        const sc = cgSchedule(run.startMs, items);
+        const sc = win ? cgOffsets(items) : cgSchedule(run.startMs, items), pos = ph === "pending" ? -1 : W;
         const sec = document.createElement("div"); sec.className = "cx-sec";
         const sh = document.createElement("div"); sh.className = "cx-sec-h";
         sh.innerHTML = "<div class='cx-sec-t'>جدول التحدّي <span class='cx-badge'>" + toArDigits(items.length) + "</span></div>";
         if (ph !== "ended") { const l = document.createElement("button"); l.className = "cx-link"; l.textContent = "＋ تعديل المشاريع"; l.onclick = () => openCgFlow(run); sh.append(l); }
         sec.append(sh);
-        if (ph !== "ended" && items.length > 1) { const h = document.createElement("div"); h.className = "cx-sec-hint"; h.textContent = "اضغط مطوّلاً على المشروع واسحبه لتغيير ترتيبه، فتُعاد حساب التوقيتات تلقائياً."; sec.append(h); }
+        if (ph !== "ended" && items.length > 1) { const h = document.createElement("div"); h.className = "cx-sec-hint"; h.textContent = "اضغط مطوّلاً على المشروع واسحبه لتغيير ترتيبه، " + (win ? "فيتغيّر ترتيب استهلاك وقت العمل." : "فتُعاد حساب التوقيتات تلقائياً."); sec.append(h); }
         const list = document.createElement("div"); list.className = "cx-seqlist";
-        items.forEach((it, idx) => list.append(cgGoalCard(run, idx, { s: sc[idx].s, e: sc[idx].e, n: idx + 1, fine, now })));
+        items.forEach((it, idx) => list.append(cgGoalCard(run, idx, win
+          ? { s: sc[idx].s, e: sc[idx].e, n: idx + 1, now: pos, work: true, used: Math.max(0, Math.min(sc[idx].e - sc[idx].s, W - sc[idx].s)) }
+          : { s: sc[idx].s, e: sc[idx].e, n: idx + 1, fine, now })));
         sec.append(list); wrap.append(sec);
         if (ph !== "ended" && items.length > 1) makeReorderable(list, ".cx-goal[data-key]", null, "key", ids => {
           const m = new Map(run.items.map(it => [cgKey(it), it]));
           const next = ids.map(k => m.get(k)).filter(Boolean);
           for (const it of run.items) if (!next.includes(it)) next.push(it);
           run.items = next;
-          const s2 = cgSchedule(run.startMs, next); run.endMs = s2.length ? s2[s2.length - 1].e : run.startMs;
+          if (!cgHasWin(run)) { const s2 = cgSchedule(run.startMs, next); run.endMs = s2.length ? s2[s2.length - 1].e : run.startMs; }
           save(); renderChallenge();
         });
       } else {
@@ -3176,7 +3244,7 @@
     // ══ مسار إنشاء/تعديل التحدّي (شاشة كاملة) ══
     // «بالزمن»: التفاصيل ← الأهداف ← المراجعة.  «بالبرنامج أو المشروع»: التفاصيل والمشاريع ← المراجعة.
     // cgf.sel: خريطة مرتّبة (المفتاح p:<planId> أو g:<progId>) ← { planId|progId, mode, amount, durMin }
-    const cgf = { step: 1, editing: false, name: "", kind: "time", n: 7, unit: "day", startMode: "now", keepStart: null, sDate: "", sTime: "08:00", sel: new Map(), search: "", tf: "all", open: new Set(), lastStep: 0 };
+    const cgf = { step: 1, editing: false, name: "", kind: "time", n: 7, unit: "day", startMode: "now", keepStart: null, sDate: "", sTime: "08:00", scope: "cont", winMin: 4320, sel: new Map(), search: "", tf: "all", open: new Set(), lastStep: 0 };
     const cgs = { mode: "add", dom: null, pick: null, d: 0, h: 1, m: 0, editKey: null, flash: "" }; // ورقة إضافة مشروع/برنامج بمدّته
     const cgFlowEl = document.getElementById("cgFlow"), cgSheetEl = document.getElementById("cgfSheet");
     const cgfBody = document.getElementById("cgfBody"), cgfFoot = document.getElementById("cgfFoot");
@@ -3187,10 +3255,11 @@
     function cgHM(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
     function openCgFlow(run, goTo) {
       Object.assign(cgf, { editing: !!run, step: 1, lastStep: 0, search: "", tf: "all", open: new Set(), sel: new Map(), name: "", kind: "time", n: 7, unit: "day",
-        startMode: "now", keepStart: null, sDate: toDateInput(Date.now() + 864e5), sTime: "08:00" });
+        startMode: "now", keepStart: null, sDate: toDateInput(Date.now() + 864e5), sTime: "08:00", scope: "cont", winMin: 4320 });
       if (run) {
         cgf.name = run.name || ""; cgf.kind = run.kind === "seq" ? "seq" : "time";
         cgf.keepStart = run.startMs; cgf.sDate = toDateInput(run.startMs); cgf.sTime = cgHM(run.startMs);
+        if (cgHasWin(run)) { cgf.scope = "win"; cgf.winMin = run.winMin; }
         if (run.durN && run.durUnit) { cgf.n = run.durN; cgf.unit = run.durUnit; }
         else { cgf.n = Math.max(1, Math.round((run.endMs - run.startMs) / 864e5)); cgf.unit = "day"; } // تحدٍّ قديم محدَّد بتاريخَين
         for (const it of run.items) {
@@ -3211,11 +3280,14 @@
       if (cgf.startMode === "sched") { if (!cgf.sDate) return null; const t = new Date(cgf.sDate + "T" + (cgf.sTime || "00:00") + ":00").getTime(); return isFinite(t) ? t : null; }
       return cgf.keepStart != null ? cgf.keepStart : Date.now();
     }
+    // بداية ونهاية التحدّي ووقت العمل. عند اختيار نطاق: النهاية = نهاية النطاق، والمدّة تصير وقت عمل
     function cgfRange() {
       const s = cgfStart(); if (s == null) return null;
-      if (cgf.kind === "seq") { const sc = cgSchedule(s, [...cgf.sel.values()]); return { startMs: s, endMs: sc.length ? sc[sc.length - 1].e : s, empty: !sc.length, durN: null, durUnit: null }; }
-      const n = Math.max(1, cgf.n || 1);
-      return { startMs: s, endMs: cgAddDuration(s, n, cgf.unit), durN: n, durUnit: cgf.unit };
+      let workMs, empty = false, durN = null, durUnit = null;
+      if (cgf.kind === "seq") { workMs = [...cgf.sel.values()].filter(cgObj).reduce((a, v) => a + cgItemMin(v), 0) * 6e4; empty = !workMs; }
+      else { durN = Math.max(1, cgf.n || 1); durUnit = cgf.unit; workMs = cgAddDuration(s, durN, durUnit) - s; }
+      const win = cgf.scope === "win", winMs = (cgf.winMin || 0) * 6e4;
+      return { startMs: s, endMs: s + (win ? winMs : workMs), workMs, empty, durN, durUnit, win, badWin: win && !empty && winMs < workMs };
     }
     function cgfFine(r) { return cgf.startMode === "sched" || cgFine(r.startMs, r.endMs, cgf.kind === "seq" ? null : cgf.unit, cgf.kind === "seq" ? [...cgf.sel.values()] : null); }
     function cgfRender() {
@@ -3255,10 +3327,11 @@
       const r = cgfRange();
       if (!r) { el.className = "cgf-sum bad"; el.innerHTML = "<div><b>⚠️ حدِّد تاريخ البدء المجدول</b></div>"; return; }
       if (r.empty) { el.className = "cgf-sum"; el.innerHTML = "<div><small>المدّة</small><b>تُحسب من مجموع مدد المشاريع</b></div>"; return; }
-      const fine = cgfFine(r);
+      if (r.badWin) { el.className = "cgf-sum bad"; el.innerHTML = "<div><b>⚠️ النطاق أقصر من وقت العمل (" + cgDurText(r.workMs) + ") — وسِّع النطاق أو قلِّل المدّة</b></div>"; return; }
+      const fine = cgfFine(r), dt = (ms) => fine ? cgFmtDay(ms) + "<br>" + cgFmtTime(ms) : cgFmtDate(ms);
       el.className = "cgf-sum";
-      el.innerHTML = "<div><small>يبدأ</small><b>" + (cgf.startMode === "now" && cgf.keepStart == null ? "الآن" : cgFmtDate(r.startMs, fine)) + "</b></div><div><small>ينتهي</small><b>" + cgFmtDate(r.endMs, fine) +
-        "</b></div><div><small>المدّة</small><b>" + cgDurText(r.endMs - r.startMs) + "</b></div>";
+      el.innerHTML = "<div><small>يبدأ</small><b>" + (cgf.startMode === "now" && cgf.keepStart == null ? "الآن" : dt(r.startMs)) + "</b></div><div><small>" + (r.win ? "نهاية النطاق" : "ينتهي") + "</small><b>" + dt(r.endMs) +
+        "</b></div><div><small>" + (r.win ? "وقت العمل" : "المدّة") + "</small><b>" + cgDurText(r.workMs) + "</b></div>";
     }
     function cgfRefreshSummary() { const el = document.getElementById("cgfSum"); if (el) cgfFillSummary(el); }
     // ── الخطوة «التفاصيل»: الاسم + البداية + طريقة المدّة (بالزمن / بالبرنامج أو المشروع) ──
@@ -3318,9 +3391,27 @@
         add.onclick = () => cgsOpen(null);
         card.append(add);
       }
-      const sum = document.createElement("div"); sum.id = "cgfSum"; cgfFillSummary(sum); card.append(sum);
       g3.append(seg, card);
-      inner.append(g1, g2, g3);
+      // نطاق الإنجاز: عدّ متواصل، أو وقت عمل يُنجَز خلال نطاق أوسع (مثل 5 ساعات خلال 3 أيام)
+      const g4 = document.createElement("div"); g4.className = "cgf-group";
+      g4.innerHTML = "<div class='cgf-label'>نطاق الإنجاز</div>";
+      const wseg = document.createElement("div"); wseg.className = "cgf-seg";
+      [["cont", "متواصل"], ["win", "خلال نطاق أوسع"]].forEach(([k, t]) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.className = cgf.scope === k ? "on" : "";
+        b.onclick = () => { cgf.scope = k; cgfRender(); }; wseg.append(b);
+      });
+      const wh = document.createElement("div"); wh.className = "cgf-hint";
+      g4.append(wseg);
+      if (cgf.scope === "win") {
+        const wc = document.createElement("div"); wc.className = "cgf-card";
+        const wl = document.createElement("div"); wl.className = "cgs-lbl"; wl.textContent = "مدّة النطاق من بداية التحدّي";
+        wc.append(wl, cgDHM("cgfWin_", () => cgf.winMin, t => { cgf.winMin = t; }, [[1440, "يوم"], [4320, "3 أيام"], [10080, "أسبوع"], [43200, "شهر"]], () => { cgfRefreshSummary(); cgfRenderFoot(); }));
+        g4.append(wc);
+        wh.textContent = "المدّة أعلاه تصير «وقت العمل» الفعلي: تشغّل مؤقّته عند البدء وتوقفه عند التوقّف، والمطلوب إتمامه قبل نهاية النطاق.";
+      } else wh.textContent = "يبدأ العدّ مع بداية التحدّي ويستمر دون توقّف حتى نهاية المدّة.";
+      g4.append(wh);
+      const sum = document.createElement("div"); sum.id = "cgfSum"; cgfFillSummary(sum);
+      inner.append(g1, g2, g3, g4, sum);
     }
     // قائمة المشاريع المتتابعة بمددها وتوقيت كلٍّ منها (قابلة لإعادة الترتيب بالسحب)
     function cgfSeqList() {
@@ -3340,7 +3431,8 @@
         r1.append(x);
         const r2 = document.createElement("div"); r2.className = "cgf-srow-2";
         const win = document.createElement("span"); win.className = "cgf-win";
-        win.innerHTML = "<b class='cx-num'>" + toArDigits(i + 1) + "</b>" + (sc ? cgWin(sc[i].s, sc[i].e, fine) : "—");
+        const off = vals.slice(0, i).reduce((a, [, z]) => a + cgItemMin(z), 0) * 6e4;
+        win.innerHTML = "<b class='cx-num'>" + toArDigits(i + 1) + "</b>" + (cgf.scope === "win" ? (i ? "بعد " + cgDurText(off) + " من العمل" : "أول ما تعمل عليه") : sc ? cgWin(sc[i].s, sc[i].e, fine) : "—");
         const dur = document.createElement("button"); dur.type = "button"; dur.className = "cgf-durchip"; dur.textContent = "⏱️ " + cgDurText(cgItemMin(v) * 6e4) + " ✎";
         dur.setAttribute("aria-label", "تعديل المدّة"); dur.onclick = () => cgsOpen(key);
         r2.append(win, dur);
@@ -3369,28 +3461,27 @@
     function cgsMin() { return (cgs.d || 0) * 1440 + (cgs.h || 0) * 60 + (cgs.m || 0); }
     function cgsSetMin(t) { t = Math.max(0, Math.round(t)); cgs.d = Math.floor(t / 1440); cgs.h = Math.floor(t % 1440 / 60); cgs.m = t % 60; }
     // مدّة مركّبة: أيام + ساعات + دقائق (مع ترحيل تلقائي: 60 دقيقة = ساعة، 24 ساعة = يوم) ومدد سريعة
-    function cgsDurControls(onChange) {
+    function cgDHM(idp, get, set, quick, onChange) {
       const box = document.createElement("div"); box.className = "cgs-durbox";
-      const quick = document.createElement("div"); quick.className = "cgs-quick";
+      const qk = document.createElement("div"); qk.className = "cgs-quick";
       const grid = document.createElement("div"); grid.className = "cgs-dhm";
-      const inputs = {};
-      const sync = () => { for (const k in inputs) inputs[k].value = toArDigits(cgs[k] || 0); onChange(); };
-      [[15, "15 دقيقة"], [30, "30 دقيقة"], [60, "ساعة"], [120, "ساعتان"], [1440, "يوم"]].forEach(([mn, t]) => {
-        const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { cgsSetMin(mn); sync(); }; quick.append(b);
-      });
+      const inputs = {}, parts = () => { const t = Math.max(0, Math.round(get() || 0)); return { d: Math.floor(t / 1440), h: Math.floor(t % 1440 / 60), m: t % 60 }; };
+      const sync = () => { const p = parts(); for (const k in inputs) inputs[k].value = toArDigits(p[k]); onChange(); };
+      quick.forEach(([mn, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { set(mn); sync(); }; qk.append(b); });
       [["d", "أيام", 1440], ["h", "ساعات", 60], ["m", "دقائق", 5]].forEach(([k, lbl, stepMin]) => {
         const col = document.createElement("div"); col.className = "cgs-dcol";
-        const l = document.createElement("label"); l.textContent = lbl; l.htmlFor = "cgsDur_" + k;
-        const inp = document.createElement("input"); inp.id = "cgsDur_" + k; inp.type = "text"; inp.inputMode = "numeric"; inp.value = toArDigits(cgs[k] || 0);
+        const l = document.createElement("label"); l.textContent = lbl; l.htmlFor = idp + k;
+        const inp = document.createElement("input"); inp.id = idp + k; inp.type = "text"; inp.inputMode = "numeric"; inp.value = toArDigits(parts()[k]);
         inp.onfocus = () => inp.select();
-        inp.onchange = () => { cgs[k] = Math.max(0, parseInt(String(inp.value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10) || 0); cgsSetMin(cgsMin()); sync(); };
+        inp.onchange = () => { const p = parts(); p[k] = Math.max(0, parseInt(String(inp.value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10) || 0); set(p.d * 1440 + p.h * 60 + p.m); sync(); };
         const pm = document.createElement("div"); pm.className = "cgs-pm";
-        const mk = (txt, dir, al) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", al + " " + lbl); b.onclick = () => { cgsSetMin(cgsMin() + dir * stepMin); sync(); }; return b; };
+        const mk = (txt, dir, al) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", al + " " + lbl); b.onclick = () => { set(Math.max(0, (get() || 0) + dir * stepMin)); sync(); }; return b; };
         pm.append(mk("−", -1, "إنقاص"), mk("+", 1, "زيادة"));
         inputs[k] = inp; col.append(l, inp, pm); grid.append(col);
       });
-      box.append(quick, grid); return box;
+      box.append(qk, grid); return box;
     }
+    function cgsDurControls(onChange) { return cgDHM("cgsDur_", cgsMin, cgsSetMin, [[15, "15 دقيقة"], [30, "30 دقيقة"], [60, "ساعة"], [120, "ساعتان"], [1440, "يوم"]], onChange); }
     function cgsRender() {
       const panel = document.getElementById("cgsPanel");
       const keepScroll = (panel.querySelector(".cgs-body") || {}).scrollTop || 0;
@@ -3547,8 +3638,8 @@
       inner.append(head, g);
       const vals = [...cgf.sel.entries()].filter(([, v]) => cgObj(v));
       if (!vals.length) { const e = document.createElement("div"); e.className = "cgf-empty"; e.textContent = "لم تختر أهدافاً بعد."; inner.append(e); }
-      const sc = seq && r ? cgSchedule(r.startMs, vals.map(([, v]) => v)) : null, fine = r ? cgfFine(r) : false;
-      vals.forEach(([key, v], i) => inner.append(cgfReviewCard(key, v, sc ? { s: sc[i].s, e: sc[i].e, n: i + 1, fine } : null)));
+      const sc = seq && r ? (r.win ? cgOffsets(vals.map(([, v]) => v)) : cgSchedule(r.startMs, vals.map(([, v]) => v))) : null, fine = r ? cgfFine(r) : false;
+      vals.forEach(([key, v], i) => inner.append(cgfReviewCard(key, v, sc ? { s: sc[i].s, e: sc[i].e, n: i + 1, fine, work: !!(r && r.win) } : null)));
       const add = document.createElement("button"); add.type = "button"; add.className = "cgf-add"; add.textContent = seq ? "＋ تعديل المشاريع والمدد" : "＋ إضافة أهداف أخرى";
       add.onclick = () => cgfGo(seq ? "details" : "pick");
       inner.append(add);
@@ -3591,26 +3682,28 @@
       const info = document.createElement("div"); info.className = "cgf-foot-info";
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "cgf-primary";
       const r = cgfRange(), k = cgf.sel.size, id = cgfStepId(), seq = cgf.kind === "seq";
-      const endTxt = r && !r.empty ? "ينتهي " + (cgfFine(r) ? cgFmtDay(r.endMs) + " · " + cgFmtTime(r.endMs) : cgFmtDate(r.endMs)) : "";
+      const ok = r && !r.empty && !r.badWin;
+      const endTxt = !ok ? "" : r.win ? "وقت عمل خلال " + cgDurText(r.endMs - r.startMs) : "ينتهي " + (cgfFine(r) ? cgFmtDay(r.endMs) + " · " + cgFmtTime(r.endMs) : cgFmtDate(r.endMs));
       if (id === "details") {
         if (!r) info.innerHTML = "<b>حدِّد موعد البدء</b>اختر تاريخ البداية المجدولة";
-        else if (seq) info.innerHTML = k ? "<b>" + cgPl(k, "proj") + " · " + cgDurText(r.endMs - r.startMs) + "</b>" + endTxt : "<b>أضِف مشاريع التحدّي</b>لكل مشروع مدّته الخاصة";
-        else info.innerHTML = "<b>" + cgDurText(r.endMs - r.startMs) + "</b>" + endTxt;
-        btn.textContent = "التالي"; btn.disabled = !r || (seq && !k); btn.onclick = () => { cgf.step++; cgfRender(); };
+        else if (r.badWin) info.innerHTML = "<b>النطاق أقصر من وقت العمل</b>وسِّع النطاق أو قلِّل المدّة";
+        else if (seq) info.innerHTML = k ? "<b>" + cgPl(k, "proj") + " · " + cgDurText(r.workMs) + "</b>" + endTxt : "<b>أضِف مشاريع التحدّي</b>لكل مشروع مدّته الخاصة";
+        else info.innerHTML = "<b>" + cgDurText(r.workMs) + "</b>" + endTxt;
+        btn.textContent = "التالي"; btn.disabled = !r || r.badWin || (seq && !k); btn.onclick = () => { cgf.step++; cgfRender(); };
       } else if (id === "pick") {
         info.innerHTML = k ? "<b>" + cgPl(k, "goal") + "</b>اضغط «التالي» لضبط كل هدف" : "<b>لم تختر أهدافاً</b>اختر مشروعاً واحداً على الأقل";
         btn.textContent = "التالي"; btn.disabled = !k; btn.onclick = () => { cgf.step++; cgfRender(); };
       } else {
         const bad = [...cgf.sel.values()].some(s => s.mode === "part" && !s.progId && !(s.amount > 0));
         const sched = r && r.startMs > Date.now();
-        info.innerHTML = "<b>" + (k ? cgPl(k, "goal") : "بلا أهداف") + " · " + (r && !r.empty ? cgDurText(r.endMs - r.startMs) : "—") + "</b>" +
-          (cgf.editing ? "تُحفظ التعديلات فوراً" : sched ? "يبدأ في موعده المجدول" : "يبدأ العدّ التنازلي فوراً");
-        btn.textContent = cgf.editing ? "حفظ التعديلات" : sched ? "🗓️ جدولة التحدّي" : "🏁 ابدأ التحدّي"; btn.disabled = !k || !r || r.empty || bad; btn.onclick = cgfSave;
+        info.innerHTML = "<b>" + (k ? cgPl(k, "goal") : "بلا أهداف") + " · " + (ok ? cgDurText(r.workMs) : "—") + "</b>" +
+          (cgf.editing ? "تُحفظ التعديلات فوراً" : sched ? "يبدأ في موعده المجدول" : r && r.win ? "شغِّل مؤقّت العمل متى بدأت" : "يبدأ العدّ التنازلي فوراً");
+        btn.textContent = cgf.editing ? "حفظ التعديلات" : sched ? "🗓️ جدولة التحدّي" : "🏁 ابدأ التحدّي"; btn.disabled = !k || !ok || bad; btn.onclick = cgfSave;
       }
       f.append(info, btn); cgfFoot.replaceChildren(f);
     }
     function cgfSave() {
-      const r = cgfRange(); if (!r || r.empty) { cgfGo("details"); return; }
+      const r = cgfRange(); if (!r || r.empty || r.badWin) { cgfGo("details"); return; }
       const seq = cgf.kind === "seq", items = [];
       for (const s of cgf.sel.values()) {
         const o = cgObj(s); if (!o) continue;
@@ -3620,8 +3713,11 @@
         items.push(it);
       }
       if (!items.length) return;
-      const ex = state.challengeRun;
-      state.challengeRun = { id: cgf.editing && ex ? ex.id : uid(), name: cgf.name.trim(), kind: seq ? "seq" : "time", startMs: r.startMs, endMs: r.endMs, durN: r.durN, durUnit: r.durUnit, items };
+      const ex = cgf.editing ? state.challengeRun : null;
+      const run = { id: ex ? ex.id : uid(), name: cgf.name.trim(), kind: seq ? "seq" : "time", startMs: r.startMs, endMs: r.endMs, durN: r.durN, durUnit: r.durUnit, items };
+      // النطاق: وقت العمل يُستهلك بمؤقّت يُشغَّل ويُوقَف، ويُحتفظ بما استُهلك عند التعديل
+      if (r.win) { run.winMin = cgf.winMin; run.workMs = r.workMs; run.work = ex && ex.work ? { acc: ex.work.acc || 0, since: ex.work.since || null } : { acc: 0, since: null }; }
+      state.challengeRun = run;
       save(); closeCgFlow(); renderChallenge(); window.scrollTo(0, 0);
     }
     function cgfTryClose() { if ((cgf.sel.size || cgf.name.trim()) && !confirm("إغلاق دون حفظ؟")) return; closeCgFlow(); }
@@ -3633,9 +3729,15 @@
     function cgTick() {
       if (appMode !== "challenge" || !state.challengeRun || !cgFlowEl.hidden) return;
       const host = document.getElementById("cgCountHost"); if (!host) return;
-      const run = state.challengeRun, now = Date.now();
-      if (host.dataset.ph !== cgPhase(run, now) || host.dataset.seg !== String(run.kind === "seq" ? cgCurSeg(run, now) : -1)) { renderChallenge(); return; }
-      host.innerHTML = cgCountdownHTML(run);
+      const run = state.challengeRun, now = Date.now(), ph = cgPhase(run, now), win = cgHasWin(run);
+      if (win && cgWorkRunning(run) && (ph !== "active" || cgWorked(run, now) >= cgWorkTotal(run))) { cgStopWork(run, now); save(); renderChallenge(); return; }
+      if (host.dataset.ph !== ph || host.dataset.seg !== String(run.kind === "seq" ? cgSegIndex(run, now) : -1)) { renderChallenge(); return; }
+      host.innerHTML = cgCountTopHTML(run);
+      const h2 = document.getElementById("cgCountHost2"); if (h2) h2.innerHTML = cgCountBottomHTML(run);
+      if (win && run.kind === "seq" && cgWorkRunning(run)) {
+        const i = cgSegIndex(run, now), el = document.querySelector(".cx-seqlist .cx-goal.cur .cx-when-x small");
+        if (i >= 0 && el) { const sc = cgOffsets(run.items); el.textContent = cgUsedText(cgWorked(run, now) - sc[i].s, sc[i].e - sc[i].s); }
+      }
       document.querySelectorAll(".cx-goal[data-live='1']").forEach(cgUpdateGoalLive);
     }
     setInterval(cgTick, 1000);
