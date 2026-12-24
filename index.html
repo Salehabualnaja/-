@@ -1596,6 +1596,7 @@
     .cx-work.running { background: rgba(255,255,255,.10); color: #FFF7EC; border: 1px solid rgba(255,255,255,.24); box-shadow: none; }
     .cx-winline { margin-top: 12px; text-align: center; font-size: 12px; font-weight: 700; color: rgba(255,247,236,.7); }
     .cx-winline.warn { color: #FECACA; }
+    .cx-winline.link { color: #A7F3D0; }
     .cgf-sum.bad > div { padding: 12px; }
     .cx-seqlist { display: flex; flex-direction: column; gap: 10px; }
     .cx-sec-hint { font-size: 12px; font-weight: 500; color: var(--muted); padding: 0 4px; margin-top: -4px; line-height: 1.7; }
@@ -2928,12 +2929,53 @@
       if (!cgHasWin(run)) return cgCurSeg(run, now);
       const W = cgWorked(run, now), sc = cgOffsets(run.items); for (let i = 0; i < sc.length; i++) if (W >= sc[i].s && W < sc[i].e) return i; return -1;
     }
-    function cgStopWork(run, now) { const w = run.work; if (!w || !w.since) return; w.acc = cgWorked(run, now); w.since = null; }
+    // ── ربط مؤقّت العمل بمؤقّت مشروع الساعات: يُسجَّل وقت العمل في المشروع الجاري إن كان نوعه «ساعات» ──
+    function cgHoursPlanOf(it) { if (!it || it.progId) return null; const p = state.plans.find(x => x.id === it.planId); return p && cgT(p) === "hours" ? p : null; }
+    // المشروع الذي يُسجَّل له: في التتابع مشروع المقطع الجاري، وفي «بالزمن» هدف الساعات إن كان واحداً فقط
+    function cgLinkTarget(run, seg) {
+      if (seg < 0) return null;
+      if (run.kind === "seq") return cgHoursPlanOf(run.items[seg]);
+      const hs = run.items.map(cgHoursPlanOf).filter(Boolean); return hs.length === 1 ? hs[0] : null;
+    }
+    function cgWorkSegs(run) { return run.kind === "seq" ? cgOffsets(run.items) : [{ s: 0, e: cgWorkTotal(run) }]; }
+    function cgWorkSeg(run, pos) { const sc = cgWorkSegs(run); for (let i = 0; i < sc.length; i++) if (pos >= sc[i].s && pos < sc[i].e) return i; return -1; }
+    function cgCloseOpen(planId, at) { const p = state.plans.find(x => x.id === planId); if (p) for (const z of (p.sessions || [])) if (!z.manual && z.end == null) z.end = Math.max(z.start, at); }
+    function cgOpenLinked(run, p, at) { stopAllRunning(at); if (!p.sessions) p.sessions = []; p.sessions.push({ start: at, end: null }); run.work.linked = p.id; touchDomain(planDomain(p)); }
+    // مزامنة الجلسات عند عبور حدود المشاريع (ولو كان التطبيق مغلقاً): تُغلق جلسة السابق عند نهاية وقته وتُفتح جلسة التالي من بدايته
+    function cgSyncLinked(run, now) {
+      const w = run.work; if (!w || !w.since) return false;
+      const Wn = cgWorked(run, now), sc = cgWorkSegs(run), wallOf = (t) => w.since + (t - (w.acc || 0));
+      const iPrev = cgWorkSeg(run, w.pos != null ? w.pos : (w.acc || 0)), iNow = cgWorkSeg(run, Wn);
+      w.pos = Wn;
+      if (iPrev === iNow) return false;
+      if (w.linked) { cgCloseOpen(w.linked, iPrev >= 0 ? wallOf(sc[iPrev].e) : now); w.linked = null; }
+      for (let j = iPrev + 1, last = iNow < 0 ? sc.length : iNow; j < last; j++) { const p = cgLinkTarget(run, j); if (p) { if (!p.sessions) p.sessions = []; p.sessions.push({ start: wallOf(sc[j].s), end: wallOf(sc[j].e) }); } }
+      if (iNow >= 0) { const p = cgLinkTarget(run, iNow); if (p) cgOpenLinked(run, p, wallOf(sc[iNow].s)); }
+      return true;
+    }
+    // إعادة الربط بعد تغيير ترتيب المشاريع أو تعديلها والمؤقّت يعمل
+    function cgRelink(run, now) {
+      const w = run.work; if (!w || !w.since) return;
+      if (w.linked) { cgCloseOpen(w.linked, now); w.linked = null; }
+      w.pos = cgWorked(run, now);
+      const p = cgLinkTarget(run, cgWorkSeg(run, w.pos)); if (p) cgOpenLinked(run, p, now);
+    }
+    function cgStopWork(run, now) {
+      const w = run.work; if (!w || !w.since) return;
+      const Wf = cgWorked(run, now), stopAt = w.since + (Wf - (w.acc || 0));
+      cgSyncLinked(run, now);
+      if (w.linked) { cgCloseOpen(w.linked, stopAt); w.linked = null; }
+      w.acc = Wf; w.since = null; w.pos = Wf;
+    }
     function cgToggleWork() {
       const run = state.challengeRun; if (!run || !cgHasWin(run)) return;
       const now = Date.now(); if (!run.work) run.work = { acc: 0, since: null };
       if (run.work.since) cgStopWork(run, now);
-      else { if (cgPhase(run, now) !== "active" || cgWorked(run, now) >= cgWorkTotal(run)) return; run.work.since = now; }
+      else {
+        if (cgPhase(run, now) !== "active" || cgWorked(run, now) >= cgWorkTotal(run)) return;
+        const w = run.work; w.since = now; w.pos = w.acc || 0; w.linked = null;
+        const p = cgLinkTarget(run, cgWorkSeg(run, w.pos)); if (p) cgOpenLinked(run, p, now);
+      }
       save(); renderChallenge();
     }
     function cgUsedText(used, dur) { return used >= dur ? "استُهلك وقته كاملاً" : used >= 6e4 ? "استُهلك منه " + cgDurText(used) : used > 0 ? "بدأ للتوّ" : "لم يبدأ وقته"; }
@@ -3040,6 +3082,8 @@
       const now = Date.now(), ph = cgPhase(run, now); if (ph === "ended") return "";
       let h = run.kind === "seq" && run.items.length ? cgSegHTML(run, now, ph) : "";
       if (cgHasWin(run) && ph === "active") {
+        const lp = cgWorkRunning(run) && run.work.linked ? state.plans.find(x => x.id === run.work.linked) : null;
+        if (lp && isRunning(lp)) h += "<div class='cx-winline link'>🔗 يُسجَّل الوقت في ساعات «" + escapeHtml(lp.name) + "»</div>";
         const leftW = cgWorkTotal(run) - cgWorked(run, now), leftWin = run.endMs - now, tight = leftW > leftWin;
         h += "<div class='cx-winline" + (tight ? " warn" : "") + "'>⏳ ينتهي النطاق بعد " + cgDurText(leftWin) + (tight ? " — أقل من وقت العمل المتبقّي" : "") + "</div>";
       }
@@ -3083,6 +3127,7 @@
       const now = Date.now(), ph = cgPhase(run, now), ach = cgOverall(run);
       // أوقف مؤقّت العمل إن انتهى النطاق أو استُهلك الوقت والتطبيق مغلق
       if (win && cgWorkRunning(run) && (ph !== "active" || cgWorked(run, now) >= cgWorkTotal(run))) { cgStopWork(run, now); save(); }
+      else if (win && cgWorkRunning(run) && cgSyncLinked(run, now)) save();
       const workTot = win ? cgWorkTotal(run) : 0, W = win ? cgWorked(run, now) : 0, workLeft = workTot - W, running = win && cgWorkRunning(run);
       const doneN = items.filter(it => cgItemProgress(it) >= 1).length;
       const tp = ph === "pending" ? 0 : cgTimePct(run, now);
@@ -3142,6 +3187,7 @@
           for (const it of run.items) if (!next.includes(it)) next.push(it);
           run.items = next;
           if (!cgHasWin(run)) { const s2 = cgSchedule(run.startMs, next); run.endMs = s2.length ? s2[s2.length - 1].e : run.startMs; }
+          else cgRelink(run, Date.now());
           save(); renderChallenge();
         });
       } else {
@@ -3166,7 +3212,7 @@
       const foot = document.createElement("div"); foot.className = "cx-foot";
       const end = document.createElement("button"); end.className = "cx-ghost danger";
       end.textContent = ph === "ended" ? "إغلاق التحدّي" : "إنهاء التحدّي";
-      end.onclick = () => { if (confirm(ph === "ended" ? "إغلاق التحدّي المنتهي؟" : "إنهاء التحدّي الآن؟ تقدّم مشاريعك محفوظ في الأرشيف.")) { state.challengeRun = null; save(); renderChallenge(); } };
+      end.onclick = () => { if (confirm(ph === "ended" ? "إغلاق التحدّي المنتهي؟" : "إنهاء التحدّي الآن؟ تقدّم مشاريعك محفوظ في الأرشيف.")) { if (cgHasWin(run)) cgStopWork(run, Date.now()); state.challengeRun = null; save(); renderChallenge(); } };
       foot.append(end); wrap.append(foot);
     }
     // بطاقة هدف. seg (في وضع التتابع): { s, e, n, fine, now } لعرض التوقيت والحالة
@@ -3716,8 +3762,10 @@
       const ex = cgf.editing ? state.challengeRun : null;
       const run = { id: ex ? ex.id : uid(), name: cgf.name.trim(), kind: seq ? "seq" : "time", startMs: r.startMs, endMs: r.endMs, durN: r.durN, durUnit: r.durUnit, items };
       // النطاق: وقت العمل يُستهلك بمؤقّت يُشغَّل ويُوقَف، ويُحتفظ بما استُهلك عند التعديل
-      if (r.win) { run.winMin = cgf.winMin; run.workMs = r.workMs; run.work = ex && ex.work ? { acc: ex.work.acc || 0, since: ex.work.since || null } : { acc: 0, since: null }; }
+      if (ex && ex.work && ex.work.since && !r.win) cgStopWork(ex, Date.now()); // أُلغي النطاق والمؤقّت يعمل
+      if (r.win) { run.winMin = cgf.winMin; run.workMs = r.workMs; run.work = ex && ex.work ? Object.assign({}, ex.work) : { acc: 0, since: null }; }
       state.challengeRun = run;
+      if (r.win) cgRelink(run, Date.now());
       save(); closeCgFlow(); renderChallenge(); window.scrollTo(0, 0);
     }
     function cgfTryClose() { if ((cgf.sel.size || cgf.name.trim()) && !confirm("إغلاق دون حفظ؟")) return; closeCgFlow(); }
@@ -3727,10 +3775,15 @@
     document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || cgFlowEl.hidden) return; if (!cgSheetEl.hidden) cgsClose(); else cgfTryClose(); });
     // تحديث حيّ كل ثانية: المؤقّت الكلّي والجزئي ومؤقّتات الساعات الجارية
     function cgTick() {
-      if (appMode !== "challenge" || !state.challengeRun || !cgFlowEl.hidden) return;
+      const run = state.challengeRun, onPage = appMode === "challenge" && cgFlowEl.hidden;
+      if (run && cgHasWin(run) && cgWorkRunning(run)) {
+        const t = Date.now();
+        if (cgPhase(run, t) !== "active" || cgWorked(run, t) >= cgWorkTotal(run)) { cgStopWork(run, t); save(); if (onPage) renderChallenge(); else refreshViews(); return; }
+        if (cgSyncLinked(run, t)) { save(); if (onPage) { renderChallenge(); return; } refreshViews(); }
+      }
+      if (!onPage || !run) return;
       const host = document.getElementById("cgCountHost"); if (!host) return;
-      const run = state.challengeRun, now = Date.now(), ph = cgPhase(run, now), win = cgHasWin(run);
-      if (win && cgWorkRunning(run) && (ph !== "active" || cgWorked(run, now) >= cgWorkTotal(run))) { cgStopWork(run, now); save(); renderChallenge(); return; }
+      const now = Date.now(), ph = cgPhase(run, now), win = cgHasWin(run);
       if (host.dataset.ph !== ph || host.dataset.seg !== String(run.kind === "seq" ? cgSegIndex(run, now) : -1)) { renderChallenge(); return; }
       host.innerHTML = cgCountTopHTML(run);
       const h2 = document.getElementById("cgCountHost2"); if (h2) h2.innerHTML = cgCountBottomHTML(run);
